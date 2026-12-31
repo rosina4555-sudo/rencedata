@@ -2,9 +2,8 @@
 import { ref, computed, onMounted, watch } from 'vue'
 import {
   PhClock, PhLightning, PhMagnifyingGlass, PhSealCheck, PhShareNetwork,
-  PhShieldCheck, PhShoppingCartSimple, PhStorefront, PhTray, PhWhatsappLogo,
+  PhShieldCheck, PhShoppingCartSimple, PhTray, PhWhatsappLogo,
 } from '@phosphor-icons/vue'
-import Logo from '../components/Logo.vue'
 import CheckoutModal from '../components/CheckoutModal.vue'
 import LoadError from '../components/LoadError.vue'
 import NetworkLogo from '../components/NetworkLogo.vue'
@@ -34,6 +33,12 @@ const tabs = computed(() => {
     if (p.network_code && !codes.includes(p.network_code)) codes.push(p.network_code)
   }
   return codes
+})
+
+const initials = computed(() => {
+  const words = String(shop.value?.name || 'Store').trim().split(/\s+/).filter(Boolean)
+  if (!words.length) return 'ST'
+  return (words.length === 1 ? words[0].slice(0, 2) : words[0][0] + words[1][0]).toUpperCase()
 })
 
 const visible = computed(() => {
@@ -146,8 +151,10 @@ useCatalogRefresh(refreshCatalog)
   <div class="min-h-screen bg-[#f6f8fc] pb-14">
     <header class="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur-sm">
       <div class="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
-        <a href="#/" class="shrink-0" aria-label="RenceData home">
-          <Logo size="sm" />
+        <a :href="`#/s/${slug}`" class="inline-flex min-w-0 items-center gap-2.5" :aria-label="shop ? `${shop.name} shop` : 'Store'">
+          <span v-if="shop" class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-brand-600 to-brand-800 text-xs font-extrabold tracking-tight text-white shadow-[0_8px_18px_-12px_rgba(18,57,214,0.8)]">{{ initials }}</span>
+          <span v-else class="h-9 w-9 shrink-0 animate-pulse rounded-xl bg-slate-100"></span>
+          <span v-if="shop" class="truncate font-display text-sm font-extrabold text-ink-900 sm:text-base">{{ shop.name }}</span>
         </a>
         <div class="flex items-center gap-2">
           <button type="button" class="btn btn-ghost px-3.5 py-2 text-sm" aria-label="Share this store" @click="shareStore">
@@ -212,9 +219,7 @@ useCatalogRefresh(refreshCatalog)
                 <PhSealCheck :size="13" weight="fill" class="text-accent-400" /> Verified shop
               </span>
               <div class="mt-3.5 flex items-center gap-3.5">
-                <span class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white text-brand-600 shadow-[0_14px_30px_-18px_rgba(0,0,0,0.45)]">
-                  <PhStorefront :size="28" weight="duotone" />
-                </span>
+                <span class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white font-display text-lg font-extrabold tracking-tight text-brand-600 shadow-[0_14px_30px_-18px_rgba(0,0,0,0.45)]">{{ initials }}</span>
                 <div class="min-w-0">
                   <h1 class="truncate font-display text-2xl font-extrabold text-white sm:text-4xl">{{ shop.name }}</h1>
                   <p v-if="shop.tagline" class="mt-1 truncate text-sm font-medium text-brand-100">{{ shop.tagline }}</p>
