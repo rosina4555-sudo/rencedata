@@ -140,28 +140,31 @@ const perks = [
   <div class="min-h-screen bg-[#f6f8fc]">
     <SiteHeader />
 
-    <!-- Hero -->
-    <section class="mx-auto max-w-6xl px-4 pt-4 sm:px-6 sm:pt-5">
-      <div class="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-950 via-brand-800 to-brand-600 shadow-[0_30px_60px_-40px_rgba(11,28,94,0.65)] sm:rounded-[2.5rem]">
-        <div v-if="currentNotification" class="relative z-10 flex h-10 items-center border-b border-white/10 bg-brand-950/45">
-          <span class="relative z-10 flex h-full shrink-0 items-center gap-1.5 border-r border-white/10 bg-brand-950/60 px-3 text-[10px] font-bold uppercase tracking-[0.14em] text-accent-400">
-            <PhMegaphone :size="14" weight="fill" /> Notice
-          </span>
-          <div class="ticker-viewport relative h-full min-w-0 flex-1 overflow-hidden">
-            <div class="flex h-full items-center">
-              <div
-                :key="`${currentNotification.id}-${notificationIndex}`"
-                class="ticker-track flex w-max items-center"
-                :class="currentNotification.direction === 'ltr' ? 'ticker-ltr' : 'ticker-rtl'"
-                :style="{ animationDuration: tickerDuration }"
-                @animationiteration="nextNotification"
-              >
-                <span v-for="i in tickerCopies" :key="i" class="whitespace-nowrap pr-10 text-xs font-medium text-white/85 sm:text-[13px]">{{ currentNotification.message }}</span>
-              </div>
+    <!-- Notification ticker -->
+    <section v-if="currentNotification" class="mx-auto max-w-6xl px-4 pt-4 sm:px-6 sm:pt-5">
+      <div class="flex h-11 items-center overflow-hidden rounded-2xl border border-brand-100 bg-white shadow-[0_16px_32px_-26px_rgba(11,28,94,0.55)]">
+        <span class="flex h-full shrink-0 items-center gap-1.5 border-r border-brand-100 bg-accent-400 px-3 text-[10px] font-bold uppercase tracking-[0.14em] text-brand-950">
+          <PhMegaphone :size="14" weight="fill" /> Notice
+        </span>
+        <div class="ticker-viewport relative h-full min-w-0 flex-1 overflow-hidden">
+          <div class="flex h-full items-center">
+            <div
+              :key="`${currentNotification.id}-${notificationIndex}`"
+              class="ticker-track flex w-max items-center"
+              :class="currentNotification.direction === 'ltr' ? 'ticker-ltr' : 'ticker-rtl'"
+              :style="{ animationDuration: tickerDuration }"
+              @animationiteration="nextNotification"
+            >
+              <span v-for="i in tickerCopies" :key="i" class="whitespace-nowrap pr-10 text-xs font-semibold text-ink-700 sm:text-[13px]">{{ currentNotification.message }}</span>
             </div>
           </div>
         </div>
+      </div>
+    </section>
 
+    <!-- Hero -->
+    <section class="mx-auto max-w-6xl px-4 pt-3 sm:px-6 sm:pt-4">
+      <div class="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-950 via-brand-800 to-brand-600 shadow-[0_30px_60px_-40px_rgba(11,28,94,0.65)] sm:rounded-[2.5rem]">
         <div class="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-accent-400/20 blur-3xl"></div>
         <div class="pointer-events-none absolute -bottom-32 left-1/4 h-72 w-72 rounded-full bg-brand-400/20 blur-3xl"></div>
         <div class="relative grid items-center gap-8 px-5 py-6 sm:px-10 sm:py-8 lg:grid-cols-[1.05fr_0.95fr]">
