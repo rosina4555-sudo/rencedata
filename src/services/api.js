@@ -135,6 +135,8 @@ export const adminApi = {
     return adminRequest('GET', `/v1/admin/packages${qs ? '?' + qs : ''}`)
   },
   updatePackage: (id, data) => adminRequest('PUT', `/v1/admin/packages/${id}`, data),
+  toggleAgentPackages: (isActive, networkId = null) =>
+    adminRequest('POST', '/v1/admin/agent-prices/toggle', { is_active: isActive, network_id: networkId }),
   syncCatalog: () => adminRequest('POST', '/v1/admin/catalog/sync'),
   getProviderWallet: () => adminRequest('GET', '/v1/admin/provider/wallet'),
   getProviderWalletEntries: (params = {}) => {

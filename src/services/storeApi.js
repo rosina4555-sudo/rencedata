@@ -71,6 +71,8 @@ export const storeApi = {
   updatePayout: (data) => storeRequest('PUT', '/v1/store/payout', data),
   packages: () => storeRequest('GET', '/v1/store/packages'),
   setPackagePrice: (packageId, data) => storeRequest('PUT', `/v1/store/packages/${packageId}`, data),
+  bulkPackages: (isActive, networkCode = null) =>
+    storeRequest('POST', '/v1/store/packages/bulk', networkCode ? { is_active: isActive, network_code: networkCode } : { is_active: isActive }),
   orders: (params = {}) => {
     const qs = new URLSearchParams(params).toString()
     return storeRequest('GET', `/v1/store/orders${qs ? '?' + qs : ''}`)

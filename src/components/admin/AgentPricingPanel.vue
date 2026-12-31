@@ -17,6 +17,8 @@ const query = ref('')
 const loading = ref(true)
 const error = ref('')
 const saving = ref({})
+const toggling = ref({})
+const bulkBusy = ref(null)
 const drafts = ref({})
 
 async function loadNetworks() {
@@ -96,6 +98,47 @@ function resetToPublic(p) {
   saveAgentPrice(p)
 }
 
+async function toggleAgentEnabled(p) {
+  toggling.value[p.id] = true
+  try {
+    const next = !p.agent_enabled
+    const res = await adminApi.updatePackage(p.id, { agent_enabled: next })
+    Object.assign(p, res.data)
+    toastOk(next ? `${p.name} is now available to agents` : `${p.name} turned off for agents`)
+    loadNetworks()
+  } catch (err) {
+    toastErr(err?.message || 'Could not update agent availability')
+  } finally {
+    toggling.value[p.id] = false
+  }
+}
+
+async function toggleNetworkAgents(network, active) {
+  bulkBusy.value = `net-${network.id}`
+  try {
+    const res = await adminApi.toggleAgentPackages(active, network.id)
+    toastOk(`${network.name} packages turned ${active ? 'on' : 'off'} for agents (${res.data.packages_updated})`)
+    await refreshAll()
+  } catch (err) {
+    toastErr(err?.message || 'Could not update agent packages')
+  } finally {
+    bulkBusy.value = null
+  }
+}
+
+async function toggleAllAgents(active) {
+  bulkBusy.value = 'all'
+  try {
+    const res = await adminApi.toggleAgentPackages(active, null)
+    toastOk(`All agent packages turned ${active ? 'on' : 'off'} (${res.data.packages_updated})`)
+    await refreshAll()
+  } catch (err) {
+    toastErr(err?.message || 'Could not update agent packages')
+  } finally {
+    bulkBusy.value = null
+  }
+}
+
 function changePage(p) {
   page.value = p
   loadPackages()
@@ -119,9 +162,47 @@ onMounted(refreshAll)
         <h2 class="font-display text-xl font-extrabold text-ink-900">Agent base prices</h2>
         <p class="text-xs text-ink-500">Set what agents pay per bundle. Leave blank to use the public price; agents add their own markup on top.</p>
       </div>
-      <button class="btn btn-ghost px-3 py-2" :disabled="loading" @click="refreshAll">
-        <PhArrowsClockwise class="h-4 w-4" :class="{ 'animate-spin': loading }" /> Refresh
-      </button>
+      <div class="flex flex-wrap items-center gap-2">
+        <button class="btn btn-primary px-3 py-2 text-xs" :disabled="bulkBusy !== null" @click="toggleAllAgents(true)">
+          <PhHandCoins class="h-4 w-4" /> All on
+        </button>
+        <button class="btn btn-ghost px-3 py-2 text-xs" :disabled="bulkBusy !== null" @click="toggleAllAgents(false)">
+          All off
+        </button>
+        <button class="btn btn-ghost px-3 py-2 text-xs" :disabled="loading || bulkBusy !== null" @click="refreshAll">
+          <PhArrowsClockwise class="h-4 w-4" :class="{ 'animate-spin': loading }" /> Refresh
+        </button>
+      </div>
+    </div>
+
+    <div class="mb-4 grid gap-3 sm:grid-cols-2">
+      <div v-for="n in networks" :key="n.id" class="glass rounded-3xl p-4">
+        <div class="flex items-center gap-3">
+          <span class="grid h-10 w-10 place-items-center rounded-2xl bg-gradient-to-br text-white" :class="networkStyle(n.code).cap">
+            <PhHandCoins class="h-5 w-5" :class="networkStyle(n.code).text" />
+          </span>
+          <div class="min-w-0 flex-1">
+            <p class="font-display font-extrabold text-ink-900">{{ n.name }}</p>
+            <p class="text-[11px] text-ink-500">{{ n.agent_packages_enabled ?? 0 }} of {{ n.packages_total }} packages available to agents</p>
+          </div>
+        </div>
+        <div class="mt-3 flex items-center gap-2">
+          <button
+            class="btn btn-primary flex-1 px-3 py-2 text-xs"
+            :disabled="bulkBusy === `net-${n.id}` || n.packages_total === 0"
+            @click="toggleNetworkAgents(n, true)"
+          >
+            All on
+          </button>
+          <button
+            class="btn btn-ghost flex-1 px-3 py-2 text-xs"
+            :disabled="bulkBusy === `net-${n.id}` || n.packages_total === 0"
+            @click="toggleNetworkAgents(n, false)"
+          >
+            All off
+          </button>
+        </div>
+      </div>
     </div>
 
     <div class="glass mb-4 flex items-start gap-3 rounded-2xl p-3.5">
@@ -152,16 +233,17 @@ onMounted(refreshAll)
     </div>
 
     <div v-else class="glass overflow-hidden rounded-3xl">
-      <div class="hidden grid-cols-[1.5fr_0.7fr_0.7fr_0.7fr_1.1fr_0.7fr] gap-3 border-b border-line/70 px-4 py-2.5 text-[11px] font-bold uppercase tracking-wide text-ink-500 lg:grid">
-        <span>Package</span><span>Network</span><span>Provider cost</span><span>Public price</span><span>Agent base price</span><span>Agent margin</span>
+      <div class="hidden grid-cols-[1.4fr_0.65fr_0.65fr_0.65fr_1.05fr_0.6fr_0.45fr] gap-3 border-b border-line/70 px-4 py-2.5 text-[11px] font-bold uppercase tracking-wide text-ink-500 lg:grid">
+        <span>Package</span><span>Network</span><span>Provider cost</span><span>Public price</span><span>Agent base price</span><span>Margin</span><span>Agents</span>
       </div>
       <div class="divide-y divide-line/60">
-        <div v-for="p in packages" :key="p.id" class="grid gap-2 px-4 py-3 lg:grid-cols-[1.5fr_0.7fr_0.7fr_0.7fr_1.1fr_0.7fr] lg:items-center lg:gap-3">
+        <div v-for="p in packages" :key="p.id" class="grid gap-2 px-4 py-3 lg:grid-cols-[1.4fr_0.65fr_0.65fr_0.65fr_1.05fr_0.6fr_0.45fr] lg:items-center lg:gap-3" :class="!p.agent_enabled ? 'opacity-60' : ''">
           <div>
             <p class="text-sm font-semibold text-ink-900">
               {{ p.name }}
               <span v-if="p.agent_price !== null && p.agent_price !== undefined" class="ml-1 rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-bold text-brand-700">Custom</span>
               <span v-if="!p.is_active" class="ml-1 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-ink-500">Public off</span>
+              <span v-if="!p.agent_enabled" class="ml-1 rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-bold text-rose-700">Agents off</span>
             </p>
             <p class="text-[11px] text-ink-500">#{{ p.id }} · {{ p.size_label || p.name }}</p>
           </div>
@@ -209,6 +291,16 @@ onMounted(refreshAll)
           <span class="text-sm font-bold" :class="draftBase(p) - Number(p.provider_price) >= 0 ? 'text-emerald-600' : 'text-rose-600'">
             {{ money(draftBase(p) - Number(p.provider_price)) }}
           </span>
+          <button
+            class="relative h-6 w-11 rounded-full transition-colors"
+            :class="p.agent_enabled ? 'bg-brand-600' : 'bg-ink-300/50'"
+            :disabled="toggling[p.id]"
+            :aria-label="p.agent_enabled ? 'Turn agent selling off' : 'Turn agent selling on'"
+            :aria-pressed="p.agent_enabled"
+            @click="toggleAgentEnabled(p)"
+          >
+            <span class="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all" :class="p.agent_enabled ? 'left-[22px]' : 'left-0.5'"></span>
+          </button>
         </div>
       </div>
       <div v-if="!packages.length" class="p-8 text-center text-sm text-ink-500">

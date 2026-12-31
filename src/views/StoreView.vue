@@ -60,7 +60,7 @@ onMounted(loadMe)
       <div class="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
         <a href="#/" aria-label="RenceData home"><Logo /></a>
         <div class="flex items-center gap-2">
-          <a v-if="me?.store" :href="`#/s/${me.store.slug}`" class="btn btn-ghost hidden px-4 py-2 sm:inline-flex">
+          <a v-if="me?.store" :href="`#/s/${me.store.slug}`" class="btn btn-primary px-3 py-2 text-xs sm:px-4 sm:text-sm">
             <PhArrowSquareOut :size="16" /> My shop
           </a>
           <button class="btn btn-ghost px-4 py-2" @click="storeLogout">

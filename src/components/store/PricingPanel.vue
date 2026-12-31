@@ -13,6 +13,7 @@ const error = ref('')
 const drafts = ref({})
 const saving = ref({})
 const toggling = ref({})
+const bulkBusy = ref(null)
 
 const groups = computed(() => {
   const map = new Map()
@@ -30,8 +31,8 @@ const groups = computed(() => {
 
 const activeCount = computed(() => packages.value.filter((p) => p.is_active).length)
 
-async function load() {
-  loading.value = true
+async function load(silent = false) {
+  if (!silent) loading.value = true
   error.value = ''
   try {
     const res = await storeApi.packages()
@@ -42,7 +43,7 @@ async function load() {
   } catch (err) {
     error.value = err?.message || 'Please try again.'
   } finally {
-    loading.value = false
+    if (!silent) loading.value = false
   }
 }
 
@@ -103,7 +104,21 @@ async function togglePackage(p) {
   }
 }
 
-onMounted(load)
+async function bulkToggle(networkCode, active) {
+  bulkBusy.value = networkCode || 'all'
+  try {
+    const res = await storeApi.bulkPackages(active, networkCode)
+    const label = networkCode ? networkStyle(networkCode).name : 'All'
+    toastOk(`${label} packages turned ${active ? 'on' : 'off'} (${res.data.packages_updated})`)
+    await load(true)
+  } catch (err) {
+    toastErr(err?.message || 'Could not update packages')
+  } finally {
+    bulkBusy.value = null
+  }
+}
+
+onMounted(() => load())
 </script>
 
 <template>
@@ -113,9 +128,17 @@ onMounted(load)
         <h2 class="font-display text-xl font-extrabold text-ink-900">Your prices</h2>
         <p class="text-xs text-ink-500">Base price is what you pay RenceData. Set a higher price to earn profit on each sale.</p>
       </div>
-      <span v-if="!loading && packages.length" class="rounded-full border border-line bg-white px-3 py-1 text-[11px] font-semibold text-ink-600">
-        {{ activeCount }} of {{ packages.length }} live in your shop
-      </span>
+      <div class="flex flex-wrap items-center gap-2">
+        <span v-if="!loading && packages.length" class="rounded-full border border-line bg-white px-3 py-1 text-[11px] font-semibold text-ink-600">
+          {{ activeCount }} of {{ packages.length }} live in your shop
+        </span>
+        <button class="btn btn-primary px-3 py-1.5 text-xs" :disabled="bulkBusy !== null || loading || !packages.length" @click="bulkToggle(null, true)">
+          All on
+        </button>
+        <button class="btn btn-ghost px-3 py-1.5 text-xs" :disabled="bulkBusy !== null || loading || !packages.length" @click="bulkToggle(null, false)">
+          All off
+        </button>
+      </div>
     </div>
 
     <div class="mb-4 flex items-start gap-2.5 rounded-2xl border border-brand-100 bg-brand-50/70 px-4 py-3 text-xs leading-relaxed text-ink-600">
@@ -133,7 +156,19 @@ onMounted(load)
         <div class="flex items-center gap-2 bg-gradient-to-r px-4 py-2.5" :class="[networkStyle(g.code).cap, networkStyle(g.code).text]">
           <PhWifiHigh class="h-4 w-4" />
           <span class="font-display text-sm font-extrabold">{{ networkStyle(g.code).name }}</span>
-          <span class="ml-auto rounded-full bg-black/10 px-2 py-0.5 text-[10px] font-bold">{{ g.active }}/{{ g.items.length }} on</span>
+          <div class="ml-auto flex items-center gap-1.5">
+            <span class="rounded-full bg-black/10 px-2 py-0.5 text-[10px] font-bold">{{ g.active }}/{{ g.items.length }} on</span>
+            <button
+              class="rounded-full bg-white/25 px-2 py-0.5 text-[10px] font-bold hover:bg-white/40 disabled:opacity-50"
+              :disabled="bulkBusy !== null"
+              @click="bulkToggle(g.code, true)"
+            >All on</button>
+            <button
+              class="rounded-full bg-white/25 px-2 py-0.5 text-[10px] font-bold hover:bg-white/40 disabled:opacity-50"
+              :disabled="bulkBusy !== null"
+              @click="bulkToggle(g.code, false)"
+            >All off</button>
+          </div>
         </div>
 
         <div class="divide-y divide-line/70">
