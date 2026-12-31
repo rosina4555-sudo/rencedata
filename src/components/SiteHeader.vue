@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue'
-import { PhList, PhX, PhPackage, PhStorefront, PhHouse, PhChatCircle } from '@phosphor-icons/vue'
+import { PhList, PhX, PhPackage, PhStorefront, PhHouse, PhChatCircle, PhSignIn } from '@phosphor-icons/vue'
 import Logo from './Logo.vue'
 import { SITE } from '../site'
 
@@ -9,6 +9,7 @@ const links = [
   { href: '#/', label: 'Buy data', icon: PhHouse },
   { href: '#/track', label: 'Track order', icon: PhPackage },
   { href: '#/stores', label: 'Sell on RenceData', icon: PhStorefront },
+  { href: '#/admin', label: 'Login', icon: PhSignIn },
 ]
 </script>
 

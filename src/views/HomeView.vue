@@ -353,7 +353,6 @@ const perks = [
             <a href="#/" class="text-ink-700 hover:text-brand-700">Buy data</a>
             <a href="#/track" class="text-ink-700 hover:text-brand-700">Track an order</a>
             <a href="#/stores" class="text-ink-700 hover:text-brand-700">Seller console</a>
-            <a href="#/admin" class="text-ink-500 hover:text-brand-700">Admin</a>
           </div>
         </div>
       </div>
