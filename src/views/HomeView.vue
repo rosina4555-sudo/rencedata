@@ -100,7 +100,7 @@ const perks = [
 
     <!-- Hero -->
     <section class="hero-wash border-b border-line">
-      <div class="mx-auto max-w-4xl px-4 pb-8 pt-10 text-center sm:px-6 sm:pb-10 sm:pt-12">
+      <div class="mx-auto max-w-4xl px-4 pb-5 pt-7 text-center sm:px-6 sm:pb-8 sm:pt-10">
         <span class="eyebrow">Instant data bundles</span>
         <h1 class="mx-auto mt-4 max-w-3xl font-display text-4xl font-extrabold leading-[1.06] text-ink-900 sm:text-5xl lg:text-6xl">
           Affordable data,
@@ -126,15 +126,14 @@ const perks = [
 
     <main class="mx-auto max-w-6xl px-4 sm:px-6">
       <!-- Bundles -->
-      <section id="bundles" class="scroll-mt-24 pb-12 pt-8 sm:pb-14 sm:pt-10">
+      <section id="bundles" class="scroll-mt-24 pb-12 pt-4 sm:pb-14 sm:pt-6">
         <div class="text-center">
-          <span class="eyebrow">Bundles</span>
-          <h2 class="mt-2 font-display text-3xl font-extrabold text-ink-900 sm:text-4xl">Choose your bundle</h2>
+          <h2 class="font-display text-3xl font-extrabold text-ink-900 sm:text-4xl">Choose your bundle</h2>
           <p class="mx-auto mt-2 max-w-md text-sm text-ink-500">Pick a network, choose a size and pay in seconds.</p>
         </div>
 
         <!-- Network pill selector -->
-        <div v-if="networks.length" class="mt-7 flex justify-center">
+        <div v-if="networks.length" class="mt-5 flex justify-center sm:mt-7">
           <div class="segmented max-w-full overflow-x-auto">
             <button
               v-for="n in networks"
@@ -149,12 +148,12 @@ const perks = [
 
         <LoadError v-if="error" class="mx-auto mt-6 max-w-lg" :message="error" @retry="load" />
 
-        <div v-else-if="loadingNetworks || loadingPackages" class="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div v-else-if="loadingNetworks || loadingPackages" class="mt-5 grid gap-4 sm:mt-7 sm:grid-cols-2 lg:grid-cols-4">
           <div v-for="i in 8" :key="i" class="h-48 animate-pulse rounded-2xl border border-line bg-white"></div>
         </div>
 
         <template v-else>
-          <div v-if="packages.length" class="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div v-if="packages.length" class="mt-5 grid gap-4 sm:mt-7 sm:grid-cols-2 lg:grid-cols-4">
             <PackageCard
               v-for="p in visiblePackages"
               :key="p.id"
@@ -164,13 +163,13 @@ const perks = [
             />
           </div>
 
-          <div v-else class="mx-auto mt-7 max-w-lg rounded-2xl border border-line bg-white p-10 text-center">
+          <div v-else class="mx-auto mt-5 max-w-lg rounded-2xl border border-line bg-white p-10 text-center">
             <PhTray :size="34" class="mx-auto text-ink-300" />
             <p class="mt-3 font-display font-bold text-ink-900">No bundles here yet</p>
             <p class="mt-1 text-sm text-ink-500">Please check back shortly or pick another network.</p>
           </div>
 
-          <div v-if="activeNetwork && packages.length" class="mt-7 flex flex-col items-center gap-3">
+          <div v-if="activeNetwork && packages.length" class="mt-5 flex flex-col items-center gap-3 sm:mt-7">
             <a
               :href="`#/n/${activeNetwork.code}`"
               class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 hover:text-brand-700"
