@@ -9,6 +9,7 @@ import PackageCardSkeleton from '../components/PackageCardSkeleton.vue'
 import CheckoutModal from '../components/CheckoutModal.vue'
 import LoadError from '../components/LoadError.vue'
 import HeroIllustration from '../components/HeroIllustration.vue'
+import NetworkLogo from '../components/NetworkLogo.vue'
 import { api } from '../services/api'
 import { SITE, networkStyle } from '../site'
 import { money } from '../utils/format'
@@ -96,50 +97,98 @@ const perks = [
 </script>
 
 <template>
-  <div class="bg-white">
+  <div class="min-h-screen bg-[#f6f8fc]">
     <SiteHeader />
 
     <!-- Hero -->
-    <section class="hero-wash border-b border-line">
-      <div class="mx-auto max-w-4xl px-4 pb-5 pt-7 text-center sm:px-6 sm:pb-8 sm:pt-10">
-        <span class="eyebrow">Instant data bundles</span>
-        <h1 class="mx-auto mt-4 max-w-3xl font-display text-4xl font-extrabold leading-[1.06] text-ink-900 sm:text-5xl lg:text-6xl">
-          Affordable data,
-          <span class="block bg-gradient-to-r from-brand-700 via-brand-500 to-brand-400 bg-clip-text text-transparent">delivered instantly.</span>
-        </h1>
-        <p class="mx-auto mt-4 max-w-lg text-base leading-relaxed text-ink-500">
-          MTN, Telecel and AirtelTigo bundles. Pay with mobile money or card and get connected in seconds.
-        </p>
-
-        <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
-          <a href="#bundles" class="btn btn-primary px-6 py-3 text-base">
-            Buy data now
-            <PhArrowRight :size="18" weight="bold" />
-          </a>
-          <a href="#/store-guide" class="btn btn-ghost px-6 py-3 text-base">
-            <PhStorefront :size="18" />
-            Sell on RenceData
-          </a>
+    <section class="relative overflow-hidden bg-gradient-to-br from-brand-950 via-brand-800 to-brand-600">
+      <div class="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-accent-400/20 blur-3xl"></div>
+      <div class="pointer-events-none absolute -bottom-32 left-1/4 h-72 w-72 rounded-full bg-brand-400/20 blur-3xl"></div>
+      <div class="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-9 sm:px-6 sm:py-14 lg:grid-cols-[1.05fr_0.95fr]">
+        <div>
+          <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-semibold text-white">
+            <span class="h-1.5 w-1.5 rounded-full bg-accent-400"></span>
+            Instant data bundles
+          </span>
+          <h1 class="mt-4 max-w-xl font-display text-3xl font-extrabold leading-[1.08] text-white sm:text-5xl lg:text-[3.35rem]">
+            Affordable data,
+            <span class="block text-accent-400">delivered instantly.</span>
+          </h1>
+          <p class="mt-4 max-w-md text-sm leading-relaxed text-white/70 sm:text-base">
+            MTN, Telecel and AirtelTigo bundles. Pay with mobile money or card and get connected in seconds.
+          </p>
+          <div class="mt-6 flex flex-wrap items-center gap-3">
+            <a href="#bundles" class="btn btn-accent px-6 py-3 text-base">
+              Buy data now
+              <PhArrowRight :size="18" weight="bold" />
+            </a>
+            <a href="#/store-guide" class="btn border border-white/15 bg-white/10 px-6 py-3 text-base text-white hover:bg-white/15">
+              <PhStorefront :size="18" />
+              Sell on RenceData
+            </a>
+          </div>
+          <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-white/70">
+            <span class="inline-flex items-center gap-1.5"><PhLightning :size="15" weight="fill" class="text-accent-400" /> Instant delivery</span>
+            <span class="inline-flex items-center gap-1.5"><PhShieldCheck :size="15" weight="fill" class="text-accent-400" /> Secure payment</span>
+            <span class="inline-flex items-center gap-1.5"><PhHeadset :size="15" weight="fill" class="text-accent-400" /> 24/7 support</span>
+          </div>
         </div>
 
+        <div class="relative hidden sm:block">
+          <div class="relative rounded-3xl border border-white/10 bg-white/10 p-4 backdrop-blur-sm sm:p-5">
+            <div class="flex items-center justify-between px-1">
+              <p class="text-xs font-semibold text-white/70">Popular right now</p>
+              <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-400/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-300">
+                <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span> Instant
+              </span>
+            </div>
+            <div class="mt-4 grid grid-cols-2 gap-3">
+              <div class="rounded-2xl bg-white p-4 shadow-sm">
+                <NetworkLogo code="AT" size="md" rounded="rounded-xl" />
+                <p class="mt-3 font-display text-2xl font-extrabold leading-none text-ink-900">1 GB</p>
+                <div class="mt-3 flex items-center justify-between">
+                  <p class="text-xs font-semibold text-ink-500">GHS 3.67</p>
+                  <span class="grid h-7 w-7 place-items-center rounded-full bg-brand-600 text-white"><PhArrowRight :size="14" weight="bold" /></span>
+                </div>
+              </div>
+              <div class="translate-y-3 rounded-2xl bg-white p-4 shadow-sm">
+                <NetworkLogo code="TELECEL" size="md" rounded="rounded-xl" />
+                <p class="mt-3 font-display text-2xl font-extrabold leading-none text-ink-900">10 GB</p>
+                <div class="mt-3 flex items-center justify-between">
+                  <p class="text-xs font-semibold text-ink-500">GHS 34.00</p>
+                  <span class="grid h-7 w-7 place-items-center rounded-full bg-[#e11d3f] text-white"><PhArrowRight :size="14" weight="bold" /></span>
+                </div>
+              </div>
+            </div>
+            <div class="mt-6 flex items-center gap-3 rounded-2xl bg-brand-950/30 p-3 ring-1 ring-white/10">
+              <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-accent-400 text-brand-950">
+                <PhLightning :size="17" weight="fill" />
+              </span>
+              <div>
+                <p class="text-xs font-bold text-white">Delivered in seconds</p>
+                <p class="text-[11px] text-white/60">Automatic after payment</p>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
     <main class="mx-auto max-w-6xl px-4 sm:px-6">
       <!-- Bundles -->
-      <section id="bundles" class="scroll-mt-24 pb-12 pt-4 sm:pb-14 sm:pt-6">
-        <div class="text-center">
-          <h2 class="font-display text-3xl font-extrabold text-ink-900 sm:text-4xl">Choose your bundle</h2>
-          <p class="mx-auto mt-2 max-w-md text-sm text-ink-500">Pick a network, choose a size and pay in seconds.</p>
-        </div>
-
-        <!-- Network pill selector -->
-        <div v-if="networks.length" class="mt-5 flex justify-center sm:mt-7">
-          <div class="segmented max-w-full overflow-x-auto">
+      <section id="bundles" class="scroll-mt-20 pb-12 pt-6 sm:pb-16 sm:pt-8">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-600">Data bundles</p>
+            <h2 class="mt-1 font-display text-2xl font-extrabold text-ink-900 sm:text-3xl">Choose your bundle</h2>
+            <p class="mt-1 text-sm text-ink-500">Pick a network, choose a size and pay in seconds.</p>
+          </div>
+          <div v-if="networks.length" class="flex max-w-full items-center gap-1 self-start overflow-x-auto rounded-full border border-line bg-white p-1 shadow-[0_10px_26px_-22px_rgba(10,18,53,0.45)] sm:self-auto">
             <button
               v-for="n in networks"
               :key="n.id"
-              class="segmented-item"
+              class="rounded-full px-3.5 py-1.5 font-display text-xs font-semibold transition-colors"
+              :class="activeNetworkId === n.id ? '' : 'text-ink-500 hover:bg-brand-50 hover:text-brand-700'"
               :style="activeNetworkId === n.id ? { backgroundImage: networkStyle(n.code).pillBg, color: networkStyle(n.code).pillText } : undefined"
               :aria-pressed="activeNetworkId === n.id"
               @click="selectNetwork(n.id)"
@@ -150,8 +199,8 @@ const perks = [
         <LoadError v-if="error" class="mx-auto mt-6 max-w-lg" :message="error" @retry="load" />
 
         <div v-else-if="loadingNetworks || loadingPackages" class="mt-5 sm:mt-7">
-          <div v-if="!networks.length" class="mb-5 flex justify-center sm:mb-7">
-            <div class="h-11 w-56 animate-pulse rounded-full bg-slate-100"></div>
+          <div v-if="!networks.length" class="mb-5 flex justify-start sm:mb-7">
+            <div class="h-10 w-48 animate-pulse rounded-full bg-slate-100"></div>
           </div>
           <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <PackageCardSkeleton v-for="i in 8" :key="i" />
@@ -178,7 +227,7 @@ const perks = [
           <div v-if="activeNetwork && packages.length" class="mt-5 flex flex-col items-center gap-3 sm:mt-7">
             <a
               :href="`#/n/${activeNetwork.code}`"
-              class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 hover:text-brand-700"
+              class="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-brand-600 shadow-[0_10px_26px_-24px_rgba(10,18,53,0.4)] hover:border-brand-200 hover:text-brand-700"
             >
               View all {{ activeNetwork.name }} bundles from {{ money(Math.min(...packages.map((p) => Number(p.sell_price)))) }}
               <PhArrowRight :size="15" weight="bold" />
@@ -188,15 +237,15 @@ const perks = [
       </section>
 
       <!-- Perks -->
-      <section class="border-t border-line py-12 sm:py-14">
-        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          <div v-for="p in perks" :key="p.title" class="flex items-start gap-3.5">
-            <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600">
-              <component :is="p.icon" :size="22" weight="duotone" />
+      <section class="pb-12 sm:pb-14">
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div v-for="p in perks" :key="p.title" class="flex items-start gap-3 rounded-2xl border border-line bg-white p-4 shadow-[0_12px_30px_-26px_rgba(10,18,53,0.35)]">
+            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600">
+              <component :is="p.icon" :size="21" weight="duotone" />
             </span>
             <div>
               <p class="font-display text-sm font-bold text-ink-900">{{ p.title }}</p>
-              <p class="mt-1 text-sm leading-relaxed text-ink-500">{{ p.text }}</p>
+              <p class="mt-1 text-xs leading-relaxed text-ink-500">{{ p.text }}</p>
             </div>
           </div>
         </div>
@@ -204,12 +253,13 @@ const perks = [
 
       <!-- Promo -->
       <section class="pb-14">
-        <div class="glass-dark relative overflow-hidden rounded-3xl px-6 py-8 sm:px-10">
-          <div class="grid items-center gap-8 lg:grid-cols-[1.1fr_0.9fr]">
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-950 via-brand-800 to-brand-600 px-6 py-8 sm:px-10">
+          <div class="pointer-events-none absolute -right-10 -top-16 h-56 w-56 rounded-full bg-accent-400/20 blur-3xl"></div>
+          <div class="relative grid items-center gap-8 lg:grid-cols-[1.1fr_0.9fr]">
             <div>
               <span class="inline-block font-display text-xs font-bold uppercase tracking-[0.16em] text-accent-400">Own a data shop?</span>
-              <h2 class="mt-3 font-display text-2xl font-extrabold sm:text-3xl">Open your own store on RenceData</h2>
-              <p class="mt-3 max-w-lg text-sm leading-relaxed text-white/75">
+              <h2 class="mt-3 font-display text-2xl font-extrabold text-white sm:text-3xl">Open your own store on RenceData</h2>
+              <p class="mt-3 max-w-lg text-sm leading-relaxed text-white/70">
                 Set your own prices, share your shop link and earn profit on every bundle you sell. We handle payment and delivery.
               </p>
               <a href="#/store-guide" class="btn btn-accent mt-6 px-5 py-3">
