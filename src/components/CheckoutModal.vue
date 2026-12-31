@@ -123,10 +123,13 @@ async function pollOrder(reference, maxTries = 40) {
     try {
       const res = await api.getOrder(reference)
       order.value = res.data
-      if (!['PENDING_PAYMENT', 'PAID', 'SUBMITTED'].includes(res.data.status)) {
+      // As soon as payment is verified (PAID, or already moving through the
+      // worker), stop waiting and show the success message. The worker submits
+      // and polls the provider in the background.
+      if (res.data.status !== 'PENDING_PAYMENT') {
         stopPolling()
         phase.value = 'done'
-      } else if (res.data.status === 'PENDING_PAYMENT' && tries >= maxTries) {
+      } else if (tries >= maxTries) {
         stopPolling()
         phase.value = 'done'
       }
@@ -149,6 +152,7 @@ const statusCopy = computed(() => {
   if (s === 'SUCCESS') return { icon: PhCheckCircle, tone: 'text-emerald-600', title: 'Delivered!', body: 'Your data bundle is on its way to your phone.' }
   if (s === 'FAILED' || s === 'SUPERVISED' || s === 'EXPIRED')
     return { icon: PhWarningCircle, tone: 'text-amber-600', title: 'We are checking this order', body: 'Our team will review this order and refund you if it could not be delivered.' }
+  if (s === 'PAID' || s === 'SUBMITTED') return { icon: PhCheckCircle, tone: 'text-emerald-600', title: 'Payment successful', body: 'Your order is being processed. Your data bundle will be delivered shortly.' }
   if (s === 'REFUNDED') return { icon: PhCheckCircle, tone: 'text-violet-600', title: 'Refunded', body: 'Your payment has been refunded.' }
   if (s === 'PENDING_PAYMENT') return { icon: PhWarningCircle, tone: 'text-rose-600', title: 'Payment not completed', body: 'We did not receive the payment. You can close this and try again.' }
   return { icon: PhClock, tone: 'text-brand-600', title: 'Processing your order', body: 'This usually takes a few seconds. Keep this window open.' }
