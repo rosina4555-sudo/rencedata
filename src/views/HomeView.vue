@@ -101,10 +101,11 @@ const perks = [
     <SiteHeader />
 
     <!-- Hero -->
-    <section class="relative overflow-hidden bg-gradient-to-br from-brand-950 via-brand-800 to-brand-600">
-      <div class="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-accent-400/20 blur-3xl"></div>
-      <div class="pointer-events-none absolute -bottom-32 left-1/4 h-72 w-72 rounded-full bg-brand-400/20 blur-3xl"></div>
-      <div class="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-9 sm:px-6 sm:py-14 lg:grid-cols-[1.05fr_0.95fr]">
+    <section class="mx-auto max-w-6xl px-4 pt-4 sm:px-6 sm:pt-5">
+      <div class="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-950 via-brand-800 to-brand-600 shadow-[0_30px_60px_-40px_rgba(11,28,94,0.65)] sm:rounded-[2.5rem]">
+        <div class="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-accent-400/20 blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-32 left-1/4 h-72 w-72 rounded-full bg-brand-400/20 blur-3xl"></div>
+        <div class="relative grid items-center gap-10 px-5 py-8 sm:px-10 sm:py-12 lg:grid-cols-[1.05fr_0.95fr]">
         <div>
           <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-semibold text-white">
             <span class="h-1.5 w-1.5 rounded-full bg-accent-400"></span>
@@ -171,12 +172,13 @@ const perks = [
             </div>
           </div>
         </div>
+        </div>
       </div>
     </section>
 
     <main class="mx-auto max-w-6xl px-4 sm:px-6">
       <!-- Bundles -->
-      <section id="bundles" class="scroll-mt-20 pb-12 pt-6 sm:pb-16 sm:pt-8">
+      <section id="bundles" class="scroll-mt-20 pb-12 pt-5 sm:pb-16 sm:pt-7">
         <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-600">Data bundles</p>
