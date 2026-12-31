@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rencedata.onrender.com/sitemap.xml

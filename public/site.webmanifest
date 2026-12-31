@@ -1,0 +1,25 @@
+{
+  "name": "RenceData — Buy Data Bundles Instantly",
+  "short_name": "RenceData",
+  "description": "Affordable MTN, Telecel and AirtelTigo data bundles in Ghana with instant delivery.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6f8fc",
+  "theme_color": "#1239d6",
+  "lang": "en-GH",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -11,6 +11,7 @@ import { networkStyle } from '../site'
 import { money } from '../utils/format'
 import { chargeTotal } from '../utils/fee'
 import { useCatalogRefresh } from '../composables/useCatalogRefresh'
+import { setSeo } from '../seo'
 
 const props = defineProps({ networkCode: { type: String, required: true } })
 
@@ -45,6 +46,12 @@ async function load() {
     network.value = match
     const res = await api.getPackages(match.id)
     packages.value = res.data || []
+    const label = style.value.name || match.name
+    setSeo({
+      title: `${label} Data Bundles — Instant Delivery | RenceData`,
+      description: `Buy ${label} data bundles in Ghana with instant delivery. Pay with mobile money or card on RenceData.`,
+      path: `/#/n/${encodeURIComponent(props.networkCode)}`,
+    })
   } catch (err) {
     error.value = err?.message || 'Please try again.'
   } finally {

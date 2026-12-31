@@ -14,6 +14,7 @@ import { toastErr, toastOk } from '../services/toast'
 import { money, timeAgo } from '../utils/format'
 import { chargeTotal, feeAmount } from '../utils/fee'
 import { useCatalogRefresh } from '../composables/useCatalogRefresh'
+import { setSeo } from '../seo'
 
 const props = defineProps({
   slug: { type: String, required: true },
@@ -64,6 +65,13 @@ async function load() {
     shop.value = info.data
     packages.value = pkgs.data || []
     loading.value = false
+    if (shop.value) {
+      setSeo({
+        title: `${shop.value.name} — Buy Data Bundles | RenceData`,
+        description: shop.value.description || shop.value.tagline || `Buy instant MTN, Telecel and AirtelTigo data bundles from ${shop.value.name} on RenceData.`,
+        path: `/#/s/${props.slug}`,
+      })
+    }
     storefrontApi.lastDelivered(props.slug)
       .then((last) => { recent.value = last.data || [] })
       .catch(() => {})

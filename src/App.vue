@@ -14,6 +14,7 @@ import ToastHost from './components/ToastHost.vue'
 import { isAuthenticated, adminApi, getToken, TOKEN_KEY } from './services/api'
 import { storeIsAuthenticated } from './services/storeApi'
 import { siteClosed, refreshSiteStatus, setSiteClosed } from './services/siteStatus'
+import { applyRouteSeo } from './seo'
 
 const hash = ref(window.location.hash || '#/')
 const adminAuthed = ref(isAuthenticated(TOKEN_KEY))
@@ -59,6 +60,7 @@ async function syncSession() {
 
 async function onHash() {
   hash.value = window.location.hash || '#/'
+  applyRouteSeo(hash.value)
   window.scrollTo({ top: 0, behavior: 'instant' })
   await syncSession()
 }
@@ -69,6 +71,7 @@ async function refreshStatus() {
 }
 
 onMounted(async () => {
+  applyRouteSeo(window.location.hash || '#/')
   window.addEventListener('hashchange', onHash)
   await refreshStatus()
   await syncSession()
