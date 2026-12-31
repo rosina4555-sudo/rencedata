@@ -2,7 +2,10 @@
  * RenceData API client.
  * Admin and store consoles keep separate tokens in localStorage.
  */
-const API_BASE = (import.meta.env.VITE_API_URL || 'http://127.0.0.1:8080').replace(/\/$/, '')
+const rawApiBase = String(import.meta.env.VITE_API_URL || 'http://127.0.0.1:8080').trim().replace(/\/+$/, '')
+const API_BASE = /^https?:\/\//i.test(rawApiBase)
+  ? rawApiBase
+  : `${/^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(rawApiBase) ? 'http' : 'https'}://${rawApiBase}`
 const REQUEST_TIMEOUT_MS = 25000
 
 export const TOKEN_KEY = 'rd_admin_token'
