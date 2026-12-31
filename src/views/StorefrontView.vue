@@ -49,15 +49,18 @@ async function load() {
   loading.value = true
   error.value = ''
   shop.value = null
+  recent.value = []
   try {
-    const [info, pkgs, last] = await Promise.all([
+    const [info, pkgs] = await Promise.all([
       storefrontApi.get(props.slug),
       storefrontApi.packages(props.slug),
-      storefrontApi.lastDelivered(props.slug).catch(() => ({ data: [] })),
     ])
     shop.value = info.data
     packages.value = pkgs.data || []
-    recent.value = last.data || []
+    loading.value = false
+    storefrontApi.lastDelivered(props.slug)
+      .then((last) => { recent.value = last.data || [] })
+      .catch(() => {})
   } catch (err) {
     error.value = err?.status === 404 ? 'This shop was not found or is not open right now.' : err?.message || 'Please try again.'
   } finally {
@@ -126,12 +129,11 @@ watch(() => props.slug, load)
 async function refreshCatalog() {
   try {
     if (!shop.value) return load()
-    const [pkgs, last] = await Promise.all([
-      storefrontApi.packages(props.slug),
-      storefrontApi.lastDelivered(props.slug).catch(() => ({ data: [] })),
-    ])
+    const pkgs = await storefrontApi.packages(props.slug)
     packages.value = pkgs.data || []
-    recent.value = last.data || []
+    storefrontApi.lastDelivered(props.slug)
+      .then((last) => { recent.value = last.data || [] })
+      .catch(() => {})
   } catch {
     // Keep the current list on a transient error.
   }
