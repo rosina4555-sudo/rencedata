@@ -1,0 +1,290 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Manrope", "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", "Manrope", system-ui, sans-serif;
+
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #dbe4ff;
+  --color-brand-200: #b9c9ff;
+  --color-brand-300: #8ea6ff;
+  --color-brand-400: #5c7cff;
+  --color-brand-500: #2f55f5;
+  --color-brand-600: #1239d6;
+  --color-brand-700: #0c2cae;
+  --color-brand-800: #0b2488;
+  --color-brand-900: #0b1c5e;
+  --color-brand-950: #060f38;
+
+  --color-accent-300: #ffe45c;
+  --color-accent-400: #ffd400;
+  --color-accent-500: #f5c400;
+  --color-accent-600: #d9a900;
+
+  --color-ink-900: #0a1235;
+  --color-ink-700: #2c3557;
+  --color-ink-500: #5f6987;
+  --color-ink-300: #9aa3c2;
+
+  --color-surface: #ffffff;
+  --color-line: #e6ebf5;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--color-ink-900);
+  background: #ffffff;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.03em;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 2px;
+  border-radius: 0.5rem;
+}
+
+@layer components {
+  /* Formal card: solid white, fine border, soft shadow. */
+  .glass {
+    background: #ffffff;
+    border: 1px solid var(--color-line);
+    box-shadow:
+      0 1px 2px rgba(10, 18, 53, 0.04),
+      0 14px 34px -24px rgba(10, 18, 53, 0.22);
+  }
+
+  .glass-strong {
+    background: #ffffff;
+    border: 1px solid var(--color-line);
+    box-shadow:
+      0 1px 2px rgba(10, 18, 53, 0.05),
+      0 26px 60px -30px rgba(10, 18, 53, 0.3);
+  }
+
+  .glass-dark {
+    background: linear-gradient(135deg, #0c2cae 0%, #1239d6 55%, #2f55f5 100%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+  }
+
+  /* Soft pastel wash behind the hero, like a clean SaaS landing page. */
+  .hero-wash {
+    background:
+      radial-gradient(620px 300px at 15% 0%, rgba(18, 57, 214, 0.1), transparent 65%),
+      radial-gradient(540px 280px at 88% 8%, rgba(255, 212, 0, 0.16), transparent 62%),
+      linear-gradient(180deg, #f5f8ff 0%, #ffffff 100%);
+  }
+
+  .eyebrow {
+    display: inline-block;
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-brand-600);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    padding: 0.65rem 1.25rem;
+    transition: background-color 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+    cursor: pointer;
+    border: 1px solid transparent;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .btn:active {
+    transform: translateY(1px);
+  }
+  .btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: var(--color-brand-600);
+    color: #fff;
+    box-shadow: 0 10px 22px -14px rgba(18, 57, 214, 0.7);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--color-brand-700);
+  }
+
+  .btn-accent {
+    background: var(--color-accent-400);
+    color: var(--color-brand-950);
+    box-shadow: 0 10px 22px -14px rgba(217, 169, 0, 0.7);
+  }
+  .btn-accent:hover:not(:disabled) {
+    background: var(--color-accent-500);
+  }
+
+  .btn-ghost {
+    background: #ffffff;
+    color: var(--color-ink-700);
+    border-color: var(--color-line);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    border-color: var(--color-brand-200);
+    color: var(--color-brand-700);
+    background: var(--color-brand-50);
+  }
+
+  .btn-danger {
+    background: #fff1f1;
+    color: #b91c1c;
+    border-color: #fecaca;
+  }
+  .btn-danger:hover:not(:disabled) {
+    background: #fee2e2;
+  }
+
+  .input {
+    width: 100%;
+    border-radius: 0.85rem;
+    border: 1px solid var(--color-line);
+    background: #ffffff;
+    padding: 0.65rem 0.9rem;
+    font-size: 0.9rem;
+    color: var(--color-ink-900);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .input::placeholder {
+    color: var(--color-ink-300);
+  }
+  .input:focus {
+    outline: none;
+    border-color: var(--color-brand-400);
+    box-shadow: 0 0 0 4px rgba(47, 85, 245, 0.12);
+  }
+
+  .label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-ink-500);
+    margin-bottom: 0.35rem;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border-radius: 999px;
+    padding: 0.25rem 0.7rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    background: var(--color-brand-50);
+    color: var(--color-brand-700);
+  }
+
+  /* Pill segmented control (like the currency switch on the sample). */
+  .segmented {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.15rem;
+    padding: 0.3rem;
+    border-radius: 999px;
+    background: #ffffff;
+    border: 1px solid var(--color-line);
+    box-shadow: 0 10px 26px -20px rgba(10, 18, 53, 0.35);
+  }
+  .segmented-item {
+    border-radius: 999px;
+    padding: 0.45rem 1rem;
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--color-ink-500);
+    transition: background-color 0.15s ease, color 0.15s ease;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .segmented-item:hover {
+    color: var(--color-brand-700);
+    background: var(--color-brand-50);
+  }
+  .segmented-item-active,
+  .segmented-item-active:hover {
+    background: var(--color-brand-600);
+    color: #ffffff;
+  }
+
+  /* Underline tab strip (like Bulk SMS / Voice Messaging / OTP). */
+  .tab-strip {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    border-bottom: 1px solid var(--color-line);
+    overflow-x: auto;
+  }
+  .tab-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.65rem 0.1rem;
+    font-family: var(--font-display);
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--color-ink-500);
+    white-space: nowrap;
+    transition: color 0.15s ease;
+    cursor: pointer;
+    border: 0;
+    background: transparent;
+  }
+  .tab-link:hover {
+    color: var(--color-brand-700);
+  }
+  .tab-link-active {
+    color: var(--color-brand-600);
+  }
+  .tab-link-active::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--color-brand-600);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  html { scroll-behavior: auto; }
+}

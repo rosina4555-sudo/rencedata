@@ -1,0 +1,65 @@
+<script setup>
+import { ref } from 'vue'
+import { PhList, PhX, PhPackage, PhStorefront, PhHouse, PhChatCircle } from '@phosphor-icons/vue'
+import Logo from './Logo.vue'
+import { SITE } from '../site'
+
+const open = ref(false)
+const links = [
+  { href: '#/', label: 'Buy data', icon: PhHouse },
+  { href: '#/track', label: 'Track order', icon: PhPackage },
+  { href: '#/stores', label: 'Sell on RenceData', icon: PhStorefront },
+]
+</script>
+
+<template>
+  <header class="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur-sm">
+    <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+      <a href="#/" class="shrink-0" aria-label="RenceData home">
+        <Logo />
+      </a>
+
+      <nav class="hidden items-center gap-1 md:flex">
+        <a
+          v-for="l in links"
+          :key="l.href"
+          :href="l.href"
+          class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium text-ink-700 transition-colors hover:bg-brand-50 hover:text-brand-700"
+        >
+          <component :is="l.icon" :size="17" />
+          {{ l.label }}
+        </a>
+        <a :href="`https://wa.me/${SITE.whatsapp}`" target="_blank" rel="noopener" class="btn btn-primary ml-3 px-4 py-2">
+          <PhChatCircle :size="17" weight="fill" />
+          Chat with us
+        </a>
+      </nav>
+
+      <button
+        class="grid h-10 w-10 place-items-center rounded-xl border border-line text-ink-700 md:hidden"
+        aria-label="Menu"
+        @click="open = !open"
+      >
+        <PhX v-if="open" :size="20" />
+        <PhList v-else :size="20" />
+      </button>
+    </div>
+
+    <div v-if="open" class="border-t border-line bg-white px-4 py-3 md:hidden">
+      <a
+        v-for="l in links"
+        :key="l.href"
+        :href="l.href"
+        class="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-ink-700 hover:bg-brand-50 hover:text-brand-700"
+        @click="open = false"
+      >
+        <component :is="l.icon" :size="18" />
+        {{ l.label }}
+      </a>
+      <a :href="`https://wa.me/${SITE.whatsapp}`" target="_blank" rel="noopener" class="btn btn-primary mt-2 w-full">
+        <PhChatCircle :size="18" weight="fill" />
+        Chat with us
+      </a>
+    </div>
+  </header>
+</template>
