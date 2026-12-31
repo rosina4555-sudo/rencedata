@@ -1,12 +1,13 @@
 <script setup>
 import { ref, onMounted, watch } from 'vue'
-import { PhSquaresFour, PhTag, PhShoppingBag, PhArrowUUpLeft, PhStorefront, PhBank, PhGear, PhSignOut, PhShieldCheck, PhList, PhX } from '@phosphor-icons/vue'
+import { PhSquaresFour, PhTag, PhShoppingBag, PhArrowUUpLeft, PhStorefront, PhHandCoins, PhBank, PhGear, PhSignOut, PhShieldCheck, PhList, PhX } from '@phosphor-icons/vue'
 import Logo from '../components/Logo.vue'
 import OverviewPanel from '../components/admin/OverviewPanel.vue'
 import PackagesPanel from '../components/admin/PackagesPanel.vue'
 import OrdersPanel from '../components/admin/OrdersPanel.vue'
 import RefundsPanel from '../components/admin/RefundsPanel.vue'
 import StoresPanel from '../components/admin/StoresPanel.vue'
+import AgentPricingPanel from '../components/admin/AgentPricingPanel.vue'
 import WithdrawalsPanel from '../components/admin/WithdrawalsPanel.vue'
 import SettingsPanel from '../components/admin/SettingsPanel.vue'
 import { adminApi, getAdmin, clearAuth, TOKEN_KEY, ADMIN_KEY } from '../services/api'
@@ -23,6 +24,7 @@ const tabs = [
   { key: 'orders', label: 'Orders', icon: PhShoppingBag },
   { key: 'refunds', label: 'Refunds', icon: PhArrowUUpLeft },
   { key: 'stores', label: 'Stores', icon: PhStorefront },
+  { key: 'agent-pricing', label: 'Agent pricing', icon: PhHandCoins },
   { key: 'withdrawals', label: 'Withdrawals', icon: PhBank },
   { key: 'settings', label: 'Settings', icon: PhGear },
 ]
@@ -118,6 +120,7 @@ onMounted(async () => {
         <OrdersPanel v-else-if="tab === 'orders'" />
         <RefundsPanel v-else-if="tab === 'refunds'" />
         <StoresPanel v-else-if="tab === 'stores'" />
+        <AgentPricingPanel v-else-if="tab === 'agent-pricing'" />
         <WithdrawalsPanel v-else-if="tab === 'withdrawals'" />
         <SettingsPanel v-else-if="tab === 'settings'" />
       </main>
