@@ -1,5 +1,5 @@
 {
-  "name": "RenceData — Buy Data Bundles Instantly",
+  "name": "RenceData \u2014 Buy Data Bundles Instantly",
   "short_name": "RenceData",
   "description": "Affordable MTN, Telecel and AirtelTigo data bundles in Ghana with instant delivery.",
   "start_url": "/",
@@ -21,5 +21,6 @@
       "type": "image/png",
       "purpose": "any maskable"
     }
-  ]
+  ],
+  "id": "/"
 }
