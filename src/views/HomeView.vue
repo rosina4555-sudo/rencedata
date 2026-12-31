@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import {
-  PhArrowRight, PhLightning, PhShieldCheck, PhSealCheck, PhHeadset, PhStorefront, PhTray,
+  PhArrowRight, PhLightning, PhShieldCheck, PhSealCheck, PhHeadset, PhStorefront, PhTray, PhMegaphone,
 } from '@phosphor-icons/vue'
 import SiteHeader from '../components/SiteHeader.vue'
 import PackageCard from '../components/PackageCard.vue'
@@ -24,6 +24,41 @@ const loadingPackages = ref(false)
 const error = ref('')
 const selected = ref(null)
 const query = ref('')
+const notifications = ref([])
+const notificationIndex = ref(0)
+
+const currentNotification = computed(() => notifications.value[notificationIndex.value] || null)
+const tickerCopies = computed(() => {
+  const msg = currentNotification.value?.message || ''
+  if (!msg) return 0
+  const copyWidth = Math.max(90, msg.length * 8 + 56)
+  const perHalf = Math.max(1, Math.ceil(1400 / copyWidth))
+  return perHalf * 2
+})
+const tickerDuration = computed(() => {
+  const msg = currentNotification.value?.message || ''
+  if (!msg) return '18s'
+  const copyWidth = Math.max(90, msg.length * 8 + 56)
+  const half = (tickerCopies.value / 2) * copyWidth
+  const secs = Math.max(12, Math.min(45, half / 90))
+  return `${secs}s`
+})
+
+function nextNotification() {
+  if (notifications.value.length > 1) {
+    notificationIndex.value = (notificationIndex.value + 1) % notifications.value.length
+  }
+}
+
+async function loadNotifications() {
+  try {
+    const res = await api.getNotifications()
+    notifications.value = res.data || []
+    if (notificationIndex.value >= notifications.value.length) notificationIndex.value = 0
+  } catch {
+    // Keep the current ticker on a transient error.
+  }
+}
 
 const activeNetwork = computed(() => networks.value.find((n) => n.id === activeNetworkId.value) || null)
 const packages = computed(() => packagesByNetwork.value[activeNetworkId.value] || [])
@@ -66,9 +101,13 @@ async function load() {
   }
 }
 
-onMounted(load)
+onMounted(() => {
+  load()
+  loadNotifications()
+})
 
 async function refreshCatalog() {
+  loadNotifications()
   try {
     const res = await api.getNetworks()
     const list = res.data || []
@@ -104,6 +143,25 @@ const perks = [
     <!-- Hero -->
     <section class="mx-auto max-w-6xl px-4 pt-4 sm:px-6 sm:pt-5">
       <div class="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-950 via-brand-800 to-brand-600 shadow-[0_30px_60px_-40px_rgba(11,28,94,0.65)] sm:rounded-[2.5rem]">
+        <div v-if="currentNotification" class="relative z-10 flex h-10 items-center border-b border-white/10 bg-brand-950/45">
+          <span class="relative z-10 flex h-full shrink-0 items-center gap-1.5 border-r border-white/10 bg-brand-950/60 px-3 text-[10px] font-bold uppercase tracking-[0.14em] text-accent-400">
+            <PhMegaphone :size="14" weight="fill" /> Notice
+          </span>
+          <div class="ticker-viewport relative h-full min-w-0 flex-1 overflow-hidden">
+            <div class="flex h-full items-center">
+              <div
+                :key="`${currentNotification.id}-${notificationIndex}`"
+                class="ticker-track flex w-max items-center"
+                :class="currentNotification.direction === 'ltr' ? 'ticker-ltr' : 'ticker-rtl'"
+                :style="{ animationDuration: tickerDuration }"
+                @animationiteration="nextNotification"
+              >
+                <span v-for="i in tickerCopies" :key="i" class="whitespace-nowrap pr-10 text-xs font-medium text-white/85 sm:text-[13px]">{{ currentNotification.message }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div class="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-accent-400/20 blur-3xl"></div>
         <div class="pointer-events-none absolute -bottom-32 left-1/4 h-72 w-72 rounded-full bg-brand-400/20 blur-3xl"></div>
         <div class="relative grid items-center gap-8 px-5 py-6 sm:px-10 sm:py-8 lg:grid-cols-[1.05fr_0.95fr]">

@@ -104,6 +104,7 @@ export async function request(method, path, body = null, options = {}) {
 /* ── Public API ─────────────────────────────────────── */
 export const api = {
   getSiteStatus: () => request('GET', '/v1/site/status'),
+  getNotifications: () => request('GET', '/v1/notifications'),
   getNetworks: () => request('GET', '/v1/networks'),
   getCatalogVersion: () => request('GET', '/v1/catalog/version'),
   getPackages: (networkId) => request('GET', `/v1/networks/${networkId}/packages`),
@@ -125,6 +126,11 @@ export const adminApi = {
   getSite: () => adminRequest('GET', '/v1/admin/site'),
   setSite: (closed) => adminRequest('PUT', '/v1/admin/site', { closed }),
   setFeeEnabled: (enabled) => adminRequest('PUT', '/v1/admin/site', { fee_enabled: enabled }),
+
+  getAdminNotifications: () => adminRequest('GET', '/v1/admin/notifications'),
+  createNotification: (data) => adminRequest('POST', '/v1/admin/notifications', data),
+  updateNotification: (id, data) => adminRequest('PUT', `/v1/admin/notifications/${id}`, data),
+  deleteNotification: (id) => adminRequest('DELETE', `/v1/admin/notifications/${id}`),
 
   getNetworks: () => adminRequest('GET', '/v1/admin/networks'),
   updateNetwork: (id, data) => adminRequest('PUT', `/v1/admin/networks/${id}`, data),

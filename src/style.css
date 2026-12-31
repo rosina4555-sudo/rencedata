@@ -288,3 +288,25 @@ h1, h2, h3, h4, .font-display {
   }
   html { scroll-behavior: auto; }
 }
+
+/* News-ticker notices (home hero) */
+@keyframes ticker-rtl {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes ticker-ltr {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+.ticker-rtl {
+  animation: ticker-rtl linear infinite;
+  will-change: transform;
+}
+.ticker-ltr {
+  animation: ticker-ltr linear infinite;
+  will-change: transform;
+}
+.ticker-viewport {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 5%, #000 95%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 5%, #000 95%, transparent 100%);
+}
