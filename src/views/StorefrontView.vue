@@ -1,12 +1,16 @@
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue'
-import { PhChatCircle, PhStorefront, PhMagnifyingGlass, PhTray, PhArrowLeft, PhClock, PhShoppingCartSimple } from '@phosphor-icons/vue'
+import {
+  PhArrowLeft, PhClock, PhLightning, PhMagnifyingGlass, PhSealCheck, PhShareNetwork,
+  PhShieldCheck, PhShoppingCartSimple, PhStorefront, PhTray, PhWhatsappLogo,
+} from '@phosphor-icons/vue'
 import CheckoutModal from '../components/CheckoutModal.vue'
 import LoadError from '../components/LoadError.vue'
 import NetworkLogo from '../components/NetworkLogo.vue'
 import PackageCardSkeleton from '../components/PackageCardSkeleton.vue'
 import { storefrontApi } from '../services/storeApi'
-import { networkStyle } from '../site'
+import { SITE, networkStyle } from '../site'
+import { toastErr, toastOk } from '../services/toast'
 import { timeAgo } from '../utils/format'
 import { useCatalogRefresh } from '../composables/useCatalogRefresh'
 
@@ -78,6 +82,43 @@ function selectAll() {
   window.location.hash = `#/s/${props.slug}`
 }
 
+const supportWa = computed(() => {
+  let digits = String(shop.value?.whatsapp || SITE.whatsapp || '').replace(/\D/g, '')
+  if (digits.startsWith('0')) digits = `233${digits.slice(1)}`
+  if (!digits) return ''
+  const text = encodeURIComponent(`Hello ${shop.value?.name || 'there'}, I need support with a data bundle.`)
+  return `https://wa.me/${digits}?text=${text}`
+})
+
+function storeLink() {
+  return `${window.location.origin}${window.location.pathname}#/s/${props.slug}`
+}
+
+async function shareStore() {
+  const url = storeLink()
+  const shareData = {
+    title: shop.value?.name || 'RenceData shop',
+    text: shop.value?.tagline || `Buy data bundles from ${shop.value?.name || 'this shop'} on RenceData.`,
+    url,
+  }
+  try {
+    if (navigator.share) {
+      await navigator.share(shareData)
+      return
+    }
+    await navigator.clipboard.writeText(url)
+    toastOk('Store link copied')
+  } catch (err) {
+    if (err?.name === 'AbortError') return
+    try {
+      await navigator.clipboard.writeText(url)
+      toastOk('Store link copied')
+    } catch {
+      toastErr('Could not copy the store link.')
+    }
+  }
+}
+
 onMounted(load)
 watch(() => props.slug, load)
 
@@ -100,75 +141,109 @@ useCatalogRefresh(refreshCatalog)
 
 <template>
   <div class="min-h-screen bg-white pb-14">
-    <!-- Simple white bar -->
-    <header class="border-b border-line bg-white">
-      <div class="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
-        <a href="#/" class="inline-flex items-center gap-1.5 text-sm font-medium text-ink-500 hover:text-brand-700">
-          <PhArrowLeft :size="16" /> RenceData
+    <header class="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur-sm">
+      <div class="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
+        <a href="#/" class="inline-flex items-center gap-2 text-sm font-semibold text-ink-600 transition-colors hover:text-brand-700">
+          <span class="grid h-9 w-9 place-items-center rounded-full border border-line bg-white text-ink-600">
+            <PhArrowLeft :size="17" />
+          </span>
+          <span class="hidden sm:inline">RenceData</span>
         </a>
-        <span class="font-display text-xs font-semibold uppercase tracking-wider text-ink-300">Powered by RenceData</span>
+        <div class="flex items-center gap-2">
+          <button type="button" class="btn btn-ghost px-3.5 py-2 text-sm" aria-label="Share this store" @click="shareStore">
+            <PhShareNetwork :size="17" weight="bold" />
+            <span class="hidden sm:inline">Share store</span>
+          </button>
+          <a
+            v-if="supportWa"
+            :href="supportWa"
+            target="_blank"
+            rel="noopener"
+            class="btn border-transparent bg-[#25D366] px-3.5 py-2 text-sm text-white shadow-[0_10px_22px_-14px_rgba(37,211,102,0.8)] hover:bg-[#1ebe5a]"
+            aria-label="Chat with support on WhatsApp"
+          >
+            <PhWhatsappLogo :size="18" weight="fill" />
+            <span class="hidden sm:inline">WhatsApp support</span>
+          </a>
+        </div>
       </div>
     </header>
 
     <div class="mx-auto max-w-5xl px-4 sm:px-6">
       <LoadError v-if="error" class="mt-8" :message="error" @retry="load" />
 
-      <div v-else-if="loading" class="mt-6">
-        <section class="flex flex-wrap items-start justify-between gap-5 border-b border-line pb-7">
-          <div class="w-full max-w-xl">
-            <div class="h-4 w-24 animate-pulse rounded-full bg-slate-100"></div>
-            <div class="mt-3 flex items-center gap-3">
-              <div class="h-12 w-12 shrink-0 animate-pulse rounded-2xl bg-slate-100"></div>
-              <div class="h-9 w-48 max-w-[60%] animate-pulse rounded-lg bg-slate-200"></div>
+      <div v-else-if="loading" class="mt-4 sm:mt-5">
+        <section class="rounded-3xl border border-line bg-white p-5 sm:p-6">
+          <div class="flex flex-wrap items-start justify-between gap-5">
+            <div class="w-full max-w-xl">
+              <div class="h-5 w-28 animate-pulse rounded-full bg-slate-100"></div>
+              <div class="mt-3 flex items-center gap-3">
+                <div class="h-12 w-12 shrink-0 animate-pulse rounded-2xl bg-slate-100"></div>
+                <div class="h-8 w-44 max-w-[60%] animate-pulse rounded-lg bg-slate-200"></div>
+              </div>
+              <div class="mt-3 h-3.5 w-2/3 animate-pulse rounded bg-slate-100"></div>
+              <div class="mt-2 h-3 w-1/2 animate-pulse rounded bg-slate-100"></div>
             </div>
-            <div class="mt-4 h-4 w-2/3 animate-pulse rounded bg-slate-100"></div>
-            <div class="mt-2 h-3 w-1/2 animate-pulse rounded bg-slate-100"></div>
+            <div class="hidden w-40 shrink-0 space-y-2 sm:block">
+              <div class="h-10 animate-pulse rounded-2xl bg-slate-100"></div>
+              <div class="h-10 animate-pulse rounded-2xl bg-slate-100"></div>
+            </div>
           </div>
-          <div class="h-11 w-40 animate-pulse rounded-full bg-slate-100"></div>
         </section>
 
-        <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+        <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
           <div class="h-10 w-44 animate-pulse rounded-full bg-slate-100"></div>
           <div class="h-10 w-full animate-pulse rounded-full bg-slate-100 sm:w-56"></div>
         </div>
 
-        <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <PackageCardSkeleton v-for="i in 8" :key="i" />
         </div>
       </div>
 
       <template v-else-if="shop">
-        <!-- Shop header -->
-        <section class="mt-6 flex flex-wrap items-start justify-between gap-5 border-b border-line pb-7">
-          <div class="max-w-xl">
-            <span class="eyebrow">Verified shop</span>
-            <div class="mt-2 flex items-center gap-3">
-              <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-600">
-                <PhStorefront :size="24" weight="duotone" />
+        <!-- Shop hero -->
+        <section class="hero-wash mt-4 overflow-hidden rounded-3xl border border-line sm:mt-5">
+          <div class="flex flex-col gap-5 px-5 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-7 sm:py-7">
+            <div class="min-w-0 max-w-2xl">
+              <span class="inline-flex items-center gap-1.5 rounded-full border border-brand-100 bg-white/80 px-2.5 py-1 text-[11px] font-semibold text-brand-700">
+                <PhSealCheck :size="13" weight="fill" /> Verified shop
               </span>
-              <h1 class="font-display text-3xl font-extrabold text-ink-900 sm:text-4xl">{{ shop.name }}</h1>
+              <div class="mt-3 flex items-center gap-3">
+                <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white text-brand-600 ring-1 ring-brand-100 shadow-[0_10px_24px_-18px_rgba(18,57,214,0.55)]">
+                  <PhStorefront :size="25" weight="duotone" />
+                </span>
+                <div class="min-w-0">
+                  <h1 class="truncate font-display text-2xl font-extrabold text-ink-900 sm:text-3xl">{{ shop.name }}</h1>
+                  <p v-if="shop.tagline" class="mt-0.5 truncate text-sm font-medium text-ink-700">{{ shop.tagline }}</p>
+                </div>
+              </div>
+              <p v-if="shop.description" class="mt-3 max-w-xl text-sm leading-relaxed text-ink-500">{{ shop.description }}</p>
+              <div v-if="recent.length" class="mt-3 flex flex-wrap gap-1.5">
+                <span v-for="(r, i) in recent.slice(0, 3)" :key="i" class="inline-flex items-center gap-1 rounded-full bg-white/80 px-2.5 py-1 text-[11px] text-ink-500 ring-1 ring-line">
+                  <PhClock :size="12" /> {{ r.package_name }} · {{ timeAgo(r.created_at) }}
+                </span>
+              </div>
             </div>
-            <p v-if="shop.tagline" class="mt-3 text-base font-medium text-ink-700">{{ shop.tagline }}</p>
-            <p v-if="shop.description" class="mt-1.5 text-sm leading-relaxed text-ink-500">{{ shop.description }}</p>
-            <div v-if="recent.length" class="mt-3 flex flex-wrap gap-x-4 gap-y-1">
-              <span v-for="(r, i) in recent.slice(0, 3)" :key="i" class="inline-flex items-center gap-1 text-xs text-ink-500">
-                <PhClock :size="13" /> {{ r.package_name }} · {{ timeAgo(r.created_at) }}
+            <div class="flex shrink-0 flex-wrap gap-2 sm:flex-col sm:items-stretch">
+              <span class="inline-flex items-center gap-2 rounded-2xl bg-white/85 px-3 py-2 text-xs font-semibold text-ink-700 ring-1 ring-line">
+                <span class="grid h-7 w-7 place-items-center rounded-full bg-brand-50 text-brand-600">
+                  <PhLightning :size="15" weight="fill" />
+                </span>
+                Instant delivery
+              </span>
+              <span class="inline-flex items-center gap-2 rounded-2xl bg-white/85 px-3 py-2 text-xs font-semibold text-ink-700 ring-1 ring-line">
+                <span class="grid h-7 w-7 place-items-center rounded-full bg-brand-50 text-brand-600">
+                  <PhShieldCheck :size="15" weight="fill" />
+                </span>
+                Secure checkout
               </span>
             </div>
           </div>
-          <a
-            v-if="shop.whatsapp"
-            :href="`https://wa.me/${shop.whatsapp}`"
-            target="_blank"
-            rel="noopener"
-            class="btn btn-primary px-5 py-3"
-          >
-            <PhChatCircle :size="18" weight="fill" /> Chat with seller
-          </a>
         </section>
 
         <!-- Network tabs + search -->
-        <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+        <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
           <div class="tab-strip">
             <button class="tab-link" :class="{ 'tab-link-active': !networkCode }" @click="selectAll">All</button>
             <a
@@ -186,7 +261,7 @@ useCatalogRefresh(refreshCatalog)
         </div>
 
         <!-- Packages -->
-        <div v-if="visible.length" class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div v-if="visible.length" class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <article
             v-for="p in visible"
             :key="p.id"
