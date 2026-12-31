@@ -53,8 +53,8 @@ export function applyRouteSeo(hash) {
 
   if (h.startsWith('#/admin')) {
     return setSeo({
-      title: 'Admin Console | RenceData',
-      description: 'RenceData operations console.',
+      title: 'Sign In | RenceData',
+      description: 'Sign in to your RenceData account.',
       path: '/#/admin',
       robots: 'noindex, nofollow',
     })
