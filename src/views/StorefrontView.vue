@@ -9,7 +9,7 @@ import LoadError from '../components/LoadError.vue'
 import NetworkLogo from '../components/NetworkLogo.vue'
 import PackageCardSkeleton from '../components/PackageCardSkeleton.vue'
 import { storefrontApi } from '../services/storeApi'
-import { SITE, networkStyle } from '../site'
+import { networkStyle } from '../site'
 import { toastErr, toastOk } from '../services/toast'
 import { money, timeAgo } from '../utils/format'
 import { chargeTotal, feeAmount } from '../utils/fee'
@@ -101,7 +101,7 @@ function selectAll() {
 }
 
 const supportWa = computed(() => {
-  let digits = String(shop.value?.whatsapp || SITE.whatsapp || '').replace(/\D/g, '')
+  let digits = String(shop.value?.whatsapp || shop.value?.phone || '').replace(/\D/g, '')
   if (digits.startsWith('0')) digits = `233${digits.slice(1)}`
   if (!digits) return ''
   const text = encodeURIComponent(`Hello ${shop.value?.name || 'there'}, I need support with a data bundle.`)

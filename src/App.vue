@@ -11,6 +11,7 @@ import AdminLogin from './views/AdminLogin.vue'
 import AdminView from './views/AdminView.vue'
 import ClosedView from './views/ClosedView.vue'
 import ToastHost from './components/ToastHost.vue'
+import WhatsAppFloat from './components/WhatsAppFloat.vue'
 import { isAuthenticated, adminApi, getToken, TOKEN_KEY } from './services/api'
 import { storeIsAuthenticated } from './services/storeApi'
 import { siteClosed, refreshSiteStatus, setSiteClosed } from './services/siteStatus'
@@ -39,6 +40,7 @@ const isAdminHub = computed(() => hash.value.startsWith('#/admin'))
 const isStoresHub = computed(() => hash.value.startsWith('#/stores'))
 
 const isPublicPage = computed(() => isHome.value || isNetwork.value || isStorefront.value || isGuide.value)
+const showFloatingWhatsApp = computed(() => !isStorefront.value && !isAdminHub.value && !isStoresHub.value)
 const showClosed = computed(() => siteClosed.value && isPublicPage.value)
 
 const knownHash = computed(
@@ -98,6 +100,7 @@ const onStoreAuthenticated = () => {
 
 <template>
   <ToastHost />
+  <WhatsAppFloat v-if="showFloatingWhatsApp" />
 
   <div v-if="!ready" class="flex min-h-screen items-center justify-center text-xs font-semibold uppercase tracking-widest text-ink-500">
     Loading…
