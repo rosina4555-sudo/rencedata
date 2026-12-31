@@ -5,6 +5,7 @@ import {
 } from '@phosphor-icons/vue'
 import SiteHeader from '../components/SiteHeader.vue'
 import PackageCard from '../components/PackageCard.vue'
+import PackageCardSkeleton from '../components/PackageCardSkeleton.vue'
 import CheckoutModal from '../components/CheckoutModal.vue'
 import LoadError from '../components/LoadError.vue'
 import HeroIllustration from '../components/HeroIllustration.vue'
@@ -148,8 +149,13 @@ const perks = [
 
         <LoadError v-if="error" class="mx-auto mt-6 max-w-lg" :message="error" @retry="load" />
 
-        <div v-else-if="loadingNetworks || loadingPackages" class="mt-5 grid gap-4 sm:mt-7 sm:grid-cols-2 lg:grid-cols-4">
-          <div v-for="i in 8" :key="i" class="h-48 animate-pulse rounded-2xl border border-line bg-white"></div>
+        <div v-else-if="loadingNetworks || loadingPackages" class="mt-5 sm:mt-7">
+          <div v-if="!networks.length" class="mb-5 flex justify-center sm:mb-7">
+            <div class="h-11 w-56 animate-pulse rounded-full bg-slate-100"></div>
+          </div>
+          <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <PackageCardSkeleton v-for="i in 8" :key="i" />
+          </div>
         </div>
 
         <template v-else>

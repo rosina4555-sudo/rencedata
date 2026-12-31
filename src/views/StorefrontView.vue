@@ -4,6 +4,7 @@ import { PhChatCircle, PhStorefront, PhMagnifyingGlass, PhTray, PhArrowLeft, PhC
 import CheckoutModal from '../components/CheckoutModal.vue'
 import LoadError from '../components/LoadError.vue'
 import NetworkLogo from '../components/NetworkLogo.vue'
+import PackageCardSkeleton from '../components/PackageCardSkeleton.vue'
 import { storefrontApi } from '../services/storeApi'
 import { networkStyle } from '../site'
 import { timeAgo } from '../utils/format'
@@ -112,10 +113,27 @@ useCatalogRefresh(refreshCatalog)
     <div class="mx-auto max-w-5xl px-4 sm:px-6">
       <LoadError v-if="error" class="mt-8" :message="error" @retry="load" />
 
-      <div v-else-if="loading" class="mt-6 space-y-4">
-        <div class="h-36 animate-pulse rounded-2xl border border-line bg-white"></div>
-        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div v-for="i in 8" :key="i" class="h-48 animate-pulse rounded-2xl border border-line bg-white"></div>
+      <div v-else-if="loading" class="mt-6">
+        <section class="flex flex-wrap items-start justify-between gap-5 border-b border-line pb-7">
+          <div class="w-full max-w-xl">
+            <div class="h-4 w-24 animate-pulse rounded-full bg-slate-100"></div>
+            <div class="mt-3 flex items-center gap-3">
+              <div class="h-12 w-12 shrink-0 animate-pulse rounded-2xl bg-slate-100"></div>
+              <div class="h-9 w-48 max-w-[60%] animate-pulse rounded-lg bg-slate-200"></div>
+            </div>
+            <div class="mt-4 h-4 w-2/3 animate-pulse rounded bg-slate-100"></div>
+            <div class="mt-2 h-3 w-1/2 animate-pulse rounded bg-slate-100"></div>
+          </div>
+          <div class="h-11 w-40 animate-pulse rounded-full bg-slate-100"></div>
+        </section>
+
+        <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+          <div class="h-10 w-44 animate-pulse rounded-full bg-slate-100"></div>
+          <div class="h-10 w-full animate-pulse rounded-full bg-slate-100 sm:w-56"></div>
+        </div>
+
+        <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <PackageCardSkeleton v-for="i in 8" :key="i" />
         </div>
       </div>
 
