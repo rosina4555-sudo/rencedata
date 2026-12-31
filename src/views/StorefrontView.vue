@@ -1,9 +1,10 @@
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue'
 import {
-  PhArrowLeft, PhClock, PhLightning, PhMagnifyingGlass, PhSealCheck, PhShareNetwork,
+  PhClock, PhLightning, PhMagnifyingGlass, PhSealCheck, PhShareNetwork,
   PhShieldCheck, PhShoppingCartSimple, PhStorefront, PhTray, PhWhatsappLogo,
 } from '@phosphor-icons/vue'
+import Logo from '../components/Logo.vue'
 import CheckoutModal from '../components/CheckoutModal.vue'
 import LoadError from '../components/LoadError.vue'
 import NetworkLogo from '../components/NetworkLogo.vue'
@@ -140,14 +141,11 @@ useCatalogRefresh(refreshCatalog)
 </script>
 
 <template>
-  <div class="min-h-screen bg-white pb-14">
+  <div class="min-h-screen bg-[#f6f8fc] pb-14">
     <header class="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur-sm">
       <div class="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
-        <a href="#/" class="inline-flex items-center gap-2 text-sm font-semibold text-ink-600 transition-colors hover:text-brand-700">
-          <span class="grid h-9 w-9 place-items-center rounded-full border border-line bg-white text-ink-600">
-            <PhArrowLeft :size="17" />
-          </span>
-          <span class="hidden sm:inline">RenceData</span>
+        <a href="#/" class="shrink-0" aria-label="RenceData home">
+          <Logo size="sm" />
         </a>
         <div class="flex items-center gap-2">
           <button type="button" class="btn btn-ghost px-3.5 py-2 text-sm" aria-label="Share this store" @click="shareStore">
@@ -203,38 +201,40 @@ useCatalogRefresh(refreshCatalog)
 
       <template v-else-if="shop">
         <!-- Shop hero -->
-        <section class="hero-wash mt-4 overflow-hidden rounded-3xl border border-line sm:mt-5">
-          <div class="flex flex-col gap-5 px-5 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-7 sm:py-7">
+        <section class="relative mt-4 overflow-hidden rounded-3xl bg-gradient-to-br from-brand-900 via-brand-700 to-brand-600 sm:mt-5">
+          <div class="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full bg-accent-400/20 blur-3xl"></div>
+          <div class="pointer-events-none absolute -bottom-28 left-1/3 h-64 w-64 rounded-full bg-brand-400/25 blur-3xl"></div>
+          <div class="relative flex flex-col gap-6 px-5 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-8 sm:py-8">
             <div class="min-w-0 max-w-2xl">
-              <span class="inline-flex items-center gap-1.5 rounded-full border border-brand-100 bg-white/80 px-2.5 py-1 text-[11px] font-semibold text-brand-700">
-                <PhSealCheck :size="13" weight="fill" /> Verified shop
+              <span class="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white">
+                <PhSealCheck :size="13" weight="fill" class="text-accent-400" /> Verified shop
               </span>
-              <div class="mt-3 flex items-center gap-3">
-                <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white text-brand-600 ring-1 ring-brand-100 shadow-[0_10px_24px_-18px_rgba(18,57,214,0.55)]">
-                  <PhStorefront :size="25" weight="duotone" />
+              <div class="mt-3.5 flex items-center gap-3.5">
+                <span class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white text-brand-600 shadow-[0_14px_30px_-18px_rgba(0,0,0,0.45)]">
+                  <PhStorefront :size="28" weight="duotone" />
                 </span>
                 <div class="min-w-0">
-                  <h1 class="truncate font-display text-2xl font-extrabold text-ink-900 sm:text-3xl">{{ shop.name }}</h1>
-                  <p v-if="shop.tagline" class="mt-0.5 truncate text-sm font-medium text-ink-700">{{ shop.tagline }}</p>
+                  <h1 class="truncate font-display text-2xl font-extrabold text-white sm:text-4xl">{{ shop.name }}</h1>
+                  <p v-if="shop.tagline" class="mt-1 truncate text-sm font-medium text-brand-100">{{ shop.tagline }}</p>
                 </div>
               </div>
-              <p v-if="shop.description" class="mt-3 max-w-xl text-sm leading-relaxed text-ink-500">{{ shop.description }}</p>
-              <div v-if="recent.length" class="mt-3 flex flex-wrap gap-1.5">
-                <span v-for="(r, i) in recent.slice(0, 3)" :key="i" class="inline-flex items-center gap-1 rounded-full bg-white/80 px-2.5 py-1 text-[11px] text-ink-500 ring-1 ring-line">
-                  <PhClock :size="12" /> {{ r.package_name }} · {{ timeAgo(r.created_at) }}
+              <p v-if="shop.description" class="mt-3.5 max-w-xl text-sm leading-relaxed text-white/70">{{ shop.description }}</p>
+              <div v-if="recent.length" class="mt-3.5 flex flex-wrap gap-1.5">
+                <span v-for="(r, i) in recent.slice(0, 3)" :key="i" class="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] text-white/75 ring-1 ring-white/10">
+                  <PhClock :size="12" class="text-accent-400" /> {{ r.package_name }} · {{ timeAgo(r.created_at) }}
                 </span>
               </div>
             </div>
             <div class="flex shrink-0 flex-wrap gap-2 sm:flex-col sm:items-stretch">
-              <span class="inline-flex items-center gap-2 rounded-2xl bg-white/85 px-3 py-2 text-xs font-semibold text-ink-700 ring-1 ring-line">
-                <span class="grid h-7 w-7 place-items-center rounded-full bg-brand-50 text-brand-600">
-                  <PhLightning :size="15" weight="fill" />
+              <span class="inline-flex items-center gap-2.5 rounded-2xl bg-white/10 px-3.5 py-2.5 text-xs font-semibold text-white ring-1 ring-white/10">
+                <span class="grid h-8 w-8 place-items-center rounded-full bg-white/10 text-accent-400">
+                  <PhLightning :size="16" weight="fill" />
                 </span>
                 Instant delivery
               </span>
-              <span class="inline-flex items-center gap-2 rounded-2xl bg-white/85 px-3 py-2 text-xs font-semibold text-ink-700 ring-1 ring-line">
-                <span class="grid h-7 w-7 place-items-center rounded-full bg-brand-50 text-brand-600">
-                  <PhShieldCheck :size="15" weight="fill" />
+              <span class="inline-flex items-center gap-2.5 rounded-2xl bg-white/10 px-3.5 py-2.5 text-xs font-semibold text-white ring-1 ring-white/10">
+                <span class="grid h-8 w-8 place-items-center rounded-full bg-white/10 text-accent-400">
+                  <PhShieldCheck :size="16" weight="fill" />
                 </span>
                 Secure checkout
               </span>
@@ -242,19 +242,24 @@ useCatalogRefresh(refreshCatalog)
           </div>
         </section>
 
-        <!-- Network tabs + search -->
+        <!-- Network filter + search -->
         <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
-          <div class="tab-strip">
-            <button class="tab-link" :class="{ 'tab-link-active': !networkCode }" @click="selectAll">All</button>
+          <div class="flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-line bg-white p-1 shadow-[0_10px_26px_-22px_rgba(10,18,53,0.45)]">
+            <button
+              type="button"
+              class="rounded-full px-3.5 py-1.5 font-display text-xs font-semibold transition-colors"
+              :class="!networkCode ? 'bg-brand-600 text-white' : 'text-ink-500 hover:bg-brand-50 hover:text-brand-700'"
+              @click="selectAll"
+            >All</button>
             <a
               v-for="code in tabs"
               :key="code"
               :href="`#/s/${slug}/${code}`"
-              class="tab-link"
-              :class="{ 'tab-link-active': networkCode === code }"
+              class="rounded-full px-3.5 py-1.5 font-display text-xs font-semibold transition-colors"
+              :class="networkCode === code ? 'bg-brand-600 text-white' : 'text-ink-500 hover:bg-brand-50 hover:text-brand-700'"
             >{{ networkStyle(code).short }}</a>
           </div>
-          <div class="flex w-full items-center gap-2 rounded-full border border-line bg-white px-4 py-2 sm:w-56">
+          <div class="flex w-full items-center gap-2 rounded-full border border-line bg-white px-4 py-2 shadow-[0_10px_26px_-24px_rgba(10,18,53,0.4)] sm:w-60">
             <PhMagnifyingGlass :size="16" class="text-ink-300" />
             <input v-model="query" class="w-full bg-transparent text-sm outline-none placeholder:text-ink-300" placeholder="Search bundles" />
           </div>
@@ -265,20 +270,20 @@ useCatalogRefresh(refreshCatalog)
           <article
             v-for="p in visible"
             :key="p.id"
-            class="group flex flex-col overflow-hidden rounded-2xl border border-line bg-white transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-[0_18px_38px_-24px_rgba(18,57,214,0.35)]"
+            class="group flex flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-[0_12px_30px_-26px_rgba(10,18,53,0.35)] transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-[0_18px_38px_-24px_rgba(18,57,214,0.35)]"
           >
-            <div class="flex items-center justify-between gap-3 px-5 py-4" :class="networkStyle(p.network_code).tint">
-              <NetworkLogo :code="p.network_code" size="xl" rounded="rounded-2xl" />
-              <span class="inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-semibold text-ink-700">
-                <PhClock :size="12" /> Instant
+            <div class="flex items-center justify-between gap-3 px-4 py-3.5" :class="networkStyle(p.network_code).tint">
+              <NetworkLogo :code="p.network_code" size="lg" rounded="rounded-xl" />
+              <span class="inline-flex items-center gap-1 rounded-full bg-white/85 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-ink-600 ring-1 ring-black/5">
+                <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span> Instant
               </span>
             </div>
-            <div class="flex flex-1 flex-col px-5 pb-5 pt-4">
+            <div class="flex flex-1 flex-col px-4 pb-4 pt-4">
               <p class="font-display text-2xl font-extrabold leading-none text-ink-900">{{ displaySize(p) }}</p>
               <p v-if="displayCaption(p)" class="mt-1.5 text-xs text-ink-500">{{ displayCaption(p) }}</p>
-              <p class="mt-1 text-xs text-ink-500">Instant delivery</p>
-              <div class="mt-auto flex items-center justify-between gap-3 border-t border-line pt-4">
-                <p class="whitespace-nowrap font-display text-base font-extrabold text-ink-900">GHS {{ Number(p.sell_price).toFixed(2) }}</p>
+              <div class="min-h-4 flex-1"></div>
+              <div class="flex items-center justify-between gap-3 border-t border-line pt-4">
+                <p class="whitespace-nowrap font-display text-lg font-extrabold text-ink-900">GHS {{ Number(p.sell_price).toFixed(2) }}</p>
                 <button
                   class="btn shrink-0 bg-gradient-to-r px-3.5 py-2 text-[13px] shadow-none hover:brightness-95"
                   :class="[networkStyle(p.network_code).btn, networkStyle(p.network_code).text]"
