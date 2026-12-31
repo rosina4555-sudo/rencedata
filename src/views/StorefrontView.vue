@@ -309,7 +309,12 @@ useCatalogRefresh(refreshCatalog)
           <article
             v-for="p in visible"
             :key="p.id"
-            class="group flex flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-[0_12px_30px_-26px_rgba(10,18,53,0.35)] transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-[0_18px_38px_-24px_rgba(18,57,214,0.35)]"
+            class="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-[0_12px_30px_-26px_rgba(10,18,53,0.35)] transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-[0_18px_38px_-24px_rgba(18,57,214,0.35)]"
+            role="button"
+            tabindex="0"
+            @click="selected = p"
+            @keydown.enter.self.prevent="selected = p"
+            @keydown.space.self.prevent="selected = p"
           >
             <div class="flex items-center justify-between gap-3 px-4 py-3.5" :class="networkStyle(p.network_code).tint">
               <NetworkLogo :code="p.network_code" size="lg" rounded="rounded-xl" />
@@ -329,7 +334,7 @@ useCatalogRefresh(refreshCatalog)
                 <button
                   class="btn shrink-0 bg-gradient-to-r px-3.5 py-2 text-[13px] shadow-none hover:brightness-95"
                   :class="[networkStyle(p.network_code).btn, networkStyle(p.network_code).text]"
-                  @click="selected = p"
+                  @click.stop="selected = p"
                 >
                   <PhShoppingCartSimple :size="15" weight="fill" /> Buy
                 </button>

@@ -34,7 +34,14 @@ const caption = computed(() => {
 </script>
 
 <template>
-  <article class="group flex flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-[0_12px_30px_-26px_rgba(10,18,53,0.35)] transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-[0_18px_38px_-24px_rgba(18,57,214,0.35)]">
+  <article
+    class="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-[0_12px_30px_-26px_rgba(10,18,53,0.35)] transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-[0_18px_38px_-24px_rgba(18,57,214,0.35)]"
+    role="button"
+    tabindex="0"
+    @click="$emit('buy', pkg)"
+    @keydown.enter.self.prevent="$emit('buy', pkg)"
+    @keydown.space.self.prevent="$emit('buy', pkg)"
+  >
     <div class="flex items-center justify-between gap-3 px-4 py-3.5" :class="style.tint">
       <NetworkLogo :code="code" size="lg" rounded="rounded-xl" />
       <span class="inline-flex items-center gap-1 rounded-full bg-white/85 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-ink-600 ring-1 ring-black/5">
@@ -55,7 +62,7 @@ const caption = computed(() => {
         <button
           class="btn shrink-0 bg-gradient-to-r px-3.5 py-2 text-[13px] shadow-none hover:brightness-95"
           :class="[style.btn, style.text]"
-          @click="$emit('buy', pkg)"
+          @click.stop="$emit('buy', pkg)"
         >
           <PhShoppingCartSimple :size="15" weight="fill" />
           Buy

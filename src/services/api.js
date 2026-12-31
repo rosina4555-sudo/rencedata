@@ -109,6 +109,7 @@ export const api = {
   getCatalogVersion: () => request('GET', '/v1/catalog/version'),
   getPackages: (networkId) => request('GET', `/v1/networks/${networkId}/packages`),
   getLastDelivered: () => request('GET', '/v1/orders/last-delivered'),
+  lookupOrders: (q) => request('GET', `/v1/orders/lookup?q=${encodeURIComponent(q)}`, null, { allow401: true }),
   createOrder: (packageId, phone) => request('POST', '/v1/orders', { package_id: packageId, phone }),
   initPayment: (ref, email = null) => request('POST', `/v1/orders/${encodeURIComponent(ref)}/init`, email ? { email } : {}),
   getOrder: (ref) => request('GET', `/v1/orders/${encodeURIComponent(ref)}`),
