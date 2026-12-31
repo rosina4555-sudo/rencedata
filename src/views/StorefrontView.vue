@@ -210,6 +210,29 @@ useCatalogRefresh(refreshCatalog)
       </div>
 
       <template v-else-if="shop">
+        <section v-if="shop.closed" class="mt-5 rounded-3xl border border-line bg-white p-8 text-center sm:p-12">
+          <span class="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-brand-50 text-brand-600">
+            <PhClock :size="28" weight="duotone" />
+          </span>
+          <span class="mt-5 inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-bold text-brand-700">
+            <PhClock :size="13" /> We will be right back
+          </span>
+          <h1 class="mt-3 font-display text-2xl font-extrabold text-ink-900 sm:text-3xl">{{ shop.name }} is taking a short break</h1>
+          <p class="mx-auto mt-2 max-w-md text-sm leading-relaxed text-ink-500">
+            This shop is not taking orders right now. Please check back a little later.
+          </p>
+          <a
+            v-if="supportWa"
+            :href="supportWa"
+            target="_blank"
+            rel="noopener"
+            class="btn mt-5 bg-[#25D366] px-5 py-3 text-white shadow-[0_10px_22px_-14px_rgba(37,211,102,0.8)] hover:bg-[#1ebe5a]"
+          >
+            <PhWhatsappLogo :size="18" weight="fill" /> Chat on WhatsApp
+          </a>
+        </section>
+
+        <template v-else>
         <!-- Shop hero -->
         <section class="relative mt-4 overflow-hidden rounded-3xl bg-gradient-to-br from-brand-900 via-brand-700 to-brand-600 sm:mt-5">
           <div class="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full bg-accent-400/20 blur-3xl"></div>
@@ -312,6 +335,7 @@ useCatalogRefresh(refreshCatalog)
           <p class="mt-3 font-display font-bold text-ink-900">No bundles here yet</p>
           <p class="mt-1 text-sm text-ink-500">This seller has not added bundles for this network.</p>
         </div>
+        </template>
       </template>
     </div>
 

@@ -1,6 +1,6 @@
 <script setup>
 import { ref, watch } from 'vue'
-import { PhCircleNotch } from '@phosphor-icons/vue'
+import { PhCircleNotch, PhStorefront } from '@phosphor-icons/vue'
 import { storeApi } from '../../services/storeApi'
 import { toastOk, toastErr } from '../../services/toast'
 import { formatPhoneInput, normalizeGhanaPhone, validatePhoneForNetwork, phoneNetworkLabel } from '../../utils/phone'
@@ -12,6 +12,8 @@ const profile = ref({ name: '', slug: '', phone: '', tagline: '', description: '
 const payout = ref({ payout_type: 'mobile_money', payout_bank_code: 'MTN', payout_account_number: '', payout_account_name: '' })
 const savingProfile = ref(false)
 const savingPayout = ref(false)
+const closed = ref(false)
+const savingClosed = ref(false)
 
 watch(
   () => props.store,
@@ -31,6 +33,7 @@ watch(
       payout_account_number: s.payout_account_number || '',
       payout_account_name: s.payout_account_name || '',
     }
+    closed.value = !!s.is_closed
   },
   { immediate: true },
 )
@@ -40,6 +43,20 @@ const momoNetworks = [
   { code: 'VOD', label: 'Telecel Cash' },
   { code: 'ATL', label: 'AirtelTigo Money' },
 ]
+
+async function toggleClosed(value) {
+  savingClosed.value = true
+  try {
+    const res = await storeApi.setStorefrontClosed(value)
+    closed.value = !!res.data.is_closed
+    emit('updated', res.data)
+    toastOk(res.data.is_closed ? 'Your shop is now closed' : 'Your shop is now open')
+  } catch (err) {
+    toastErr(err?.message || 'Could not update shop status')
+  } finally {
+    savingClosed.value = false
+  }
+}
 
 async function saveProfile() {
   for (const [key, label] of [['phone', 'Phone'], ['whatsapp', 'WhatsApp']]) {
@@ -89,6 +106,32 @@ async function savePayout() {
 
 <template>
   <div class="space-y-4">
+    <div class="glass-strong rounded-3xl p-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="grid h-11 w-11 place-items-center rounded-2xl bg-brand-50 text-brand-600"><PhStorefront class="h-5 w-5" /></span>
+          <div>
+            <p class="font-display font-extrabold text-ink-900">Shopfront open for orders</p>
+            <p class="text-xs text-ink-500">When closed, customers see a short break notice on your shop link and cannot place orders.</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold" :class="closed ? 'text-rose-600' : 'text-emerald-600'">{{ closed ? 'Closed' : 'Open' }}</span>
+          <button
+            class="relative h-7 w-12 rounded-full transition-colors disabled:opacity-50"
+            :class="!closed ? 'bg-emerald-500' : 'bg-ink-300/60'"
+            :disabled="savingClosed"
+            role="switch"
+            :aria-checked="!closed"
+            aria-label="Toggle shopfront open"
+            @click="toggleClosed(!closed)"
+          >
+            <span class="absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all" :class="!closed ? 'left-[22px]' : 'left-0.5'"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
     <div class="glass-strong rounded-3xl p-5">
       <h2 class="font-display text-lg font-extrabold text-ink-900">Shop settings</h2>
       <p class="text-xs text-ink-500">Your public shop name, link and contact.</p>

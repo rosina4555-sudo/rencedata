@@ -69,6 +69,7 @@ export const storeApi = {
   me: () => storeRequest('GET', '/v1/store/me'),
   updateProfile: (data) => storeRequest('PUT', '/v1/store/profile', data),
   updatePayout: (data) => storeRequest('PUT', '/v1/store/payout', data),
+  setStorefrontClosed: (closed) => storeRequest('PUT', '/v1/store/storefront', { closed }),
   packages: () => storeRequest('GET', '/v1/store/packages'),
   setPackagePrice: (packageId, data) => storeRequest('PUT', `/v1/store/packages/${packageId}`, data),
   bulkPackages: (isActive, networkCode = null) =>
