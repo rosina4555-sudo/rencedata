@@ -7,6 +7,7 @@ import { storefrontApi } from '../services/storeApi'
 import { openPaystack } from '../services/payment'
 import { toastErr } from '../services/toast'
 import { money, statusLabel } from '../utils/format'
+import { chargeTotal, feeAmount, feePercent } from '../utils/fee'
 import { formatPhoneInput, validatePhoneForNetwork, phoneNetworkLabel, sampleForNetwork } from '../utils/phone'
 import { networkStyle } from '../site'
 
@@ -25,6 +26,10 @@ const order = ref(null)
 const pollTimer = ref(null)
 
 const style = computed(() => networkStyle(props.pkg?.network_code))
+const subtotal = computed(() => Number(props.pkg?.sell_price || 0))
+const fee = computed(() => feeAmount(subtotal.value))
+const total = computed(() => chargeTotal(subtotal.value))
+const feeRate = computed(() => feePercent())
 
 const networkCode = computed(() => props.pkg?.network_code || '')
 const networkName = computed(() => phoneNetworkLabel(networkCode.value))
@@ -174,6 +179,12 @@ const statusCopy = computed(() => {
             <p class="font-display text-lg font-extrabold text-ink-900">{{ money(pkg.sell_price) }}</p>
           </div>
 
+          <div v-if="fee > 0" class="mt-2 rounded-2xl border border-line bg-brand-50/50 px-3.5 py-2.5 text-xs">
+            <div class="flex justify-between text-ink-600"><span>Bundle</span><span>{{ money(subtotal) }}</span></div>
+            <div class="mt-1 flex justify-between text-ink-600"><span>Paystack fee ({{ feeRate }}%)</span><span>{{ money(fee) }}</span></div>
+            <div class="mt-1.5 flex justify-between border-t border-line pt-1.5 font-bold text-ink-900"><span>Total to pay</span><span>{{ money(total) }}</span></div>
+          </div>
+
           <!-- Form -->
           <form v-if="phase === 'form'" class="mt-4 space-y-3" @submit.prevent="startPayment">
             <div>
@@ -205,7 +216,7 @@ const statusCopy = computed(() => {
 
             <button type="submit" class="btn btn-primary w-full py-3">
               <PhShieldCheck class="h-4 w-4" />
-              Pay {{ money(pkg.sell_price) }} with Paystack
+              Pay {{ money(total) }} with Paystack
             </button>
             <p class="text-center text-[11px] text-ink-500">Mobile money, card or bank transfer. Secure payment.</p>
           </form>

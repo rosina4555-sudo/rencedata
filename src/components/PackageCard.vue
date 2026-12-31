@@ -4,6 +4,7 @@ import { PhShoppingCartSimple } from '@phosphor-icons/vue'
 import NetworkLogo from './NetworkLogo.vue'
 import { networkStyle } from '../site'
 import { money } from '../utils/format'
+import { chargeTotal, feeAmount } from '../utils/fee'
 
 const props = defineProps({
   pkg: { type: Object, required: true },
@@ -18,6 +19,9 @@ const size = computed(() => {
   const raw = String(props.pkg.size_label || props.pkg.name || '').trim()
   return raw.replace(/^(\d+(?:\.\d+)?)\s*(GB|MB|TB)$/i, '$1 $2')
 })
+
+const total = computed(() => chargeTotal(props.pkg.sell_price))
+const hasFee = computed(() => feeAmount(props.pkg.sell_price) > 0)
 
 const caption = computed(() => {
   const name = String(props.pkg.name || '').trim()
@@ -44,7 +48,10 @@ const caption = computed(() => {
       <div class="min-h-4 flex-1"></div>
 
       <div class="flex items-center justify-between gap-3 border-t border-line pt-4">
-        <p class="whitespace-nowrap font-display text-lg font-extrabold text-ink-900">{{ money(pkg.sell_price) }}</p>
+        <div>
+          <p class="whitespace-nowrap font-display text-lg font-extrabold leading-none text-ink-900">{{ money(total) }}</p>
+          <p v-if="hasFee" class="mt-1 text-[10px] font-medium text-ink-400">incl. Paystack fee</p>
+        </div>
         <button
           class="btn shrink-0 bg-gradient-to-r px-3.5 py-2 text-[13px] shadow-none hover:brightness-95"
           :class="[style.btn, style.text]"

@@ -1,11 +1,14 @@
 <script setup>
 import { ref, onMounted } from 'vue'
-import { PhStorefront, PhWallet, PhArrowsClockwise, PhArrowDownLeft, PhArrowUpRight } from '@phosphor-icons/vue'
+import { PhStorefront, PhWallet, PhHandCoins, PhArrowsClockwise, PhArrowDownLeft, PhArrowUpRight } from '@phosphor-icons/vue'
 import { adminApi } from '../../services/api'
 import { toastOk, toastErr } from '../../services/toast'
 import { money, formatDate } from '../../utils/format'
 
 const closed = ref(false)
+const feeEnabled = ref(true)
+const feePct = ref(1.95)
+const feeSaving = ref(false)
 const loading = ref(true)
 const saving = ref(false)
 const wallet = ref(null)
@@ -18,6 +21,8 @@ async function load() {
   try {
     const res = await adminApi.getSite()
     closed.value = !!res.data.closed
+    feeEnabled.value = !!res.data.fee_enabled
+    feePct.value = Number(res.data.fee_pct || 0)
   } catch (err) {
     toastErr(err?.message || 'Could not load settings')
   } finally {
@@ -65,6 +70,20 @@ async function toggleSite(value) {
   }
 }
 
+async function toggleFee(value) {
+  feeSaving.value = true
+  try {
+    const res = await adminApi.setFeeEnabled(value)
+    feeEnabled.value = !!res.data.fee_enabled
+    feePct.value = Number(res.data.fee_pct || 0)
+    toastOk(res.data.fee_enabled ? `Customers now pay the ${feePct.value}% Paystack fee` : 'RenceData now absorbs the Paystack fee')
+  } catch (err) {
+    toastErr(err?.message || 'Could not update fee setting')
+  } finally {
+    feeSaving.value = false
+  }
+}
+
 onMounted(() => {
   load()
   loadEntries()
@@ -99,6 +118,32 @@ onMounted(() => {
             @click="toggleSite(!closed)"
           >
             <span class="absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all" :class="!closed ? 'left-[22px]' : 'left-0.5'"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass-strong rounded-3xl p-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="grid h-11 w-11 place-items-center rounded-2xl bg-amber-50 text-amber-600"><PhHandCoins class="h-5 w-5" /></span>
+          <div>
+            <p class="font-display font-extrabold text-ink-900">Pass Paystack fee to customers</p>
+            <p class="text-xs text-ink-500">When on, customers pay the {{ feePct }}% Paystack fee on top of the bundle price. When off, RenceData absorbs it.</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold" :class="feeEnabled ? 'text-brand-700' : 'text-ink-500'">{{ feeEnabled ? `Customers pay ${feePct}%` : 'Business absorbs' }}</span>
+          <button
+            class="relative h-7 w-12 rounded-full transition-colors disabled:opacity-50"
+            :class="feeEnabled ? 'bg-brand-600' : 'bg-ink-300/60'"
+            :disabled="loading || feeSaving"
+            role="switch"
+            :aria-checked="feeEnabled"
+            aria-label="Toggle customer Paystack fee"
+            @click="toggleFee(!feeEnabled)"
+          >
+            <span class="absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all" :class="feeEnabled ? 'left-[22px]' : 'left-0.5'"></span>
           </button>
         </div>
       </div>

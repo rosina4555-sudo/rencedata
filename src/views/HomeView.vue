@@ -13,6 +13,7 @@ import NetworkLogo from '../components/NetworkLogo.vue'
 import { api } from '../services/api'
 import { SITE, networkStyle } from '../site'
 import { money } from '../utils/format'
+import { chargeTotal } from '../utils/fee'
 import { useCatalogRefresh } from '../composables/useCatalogRefresh'
 
 const networks = ref([])
@@ -144,7 +145,7 @@ const perks = [
                 <NetworkLogo code="AT" size="md" rounded="rounded-xl" />
                 <p class="mt-2.5 font-display text-2xl font-extrabold leading-none text-ink-900">1 GB</p>
                 <div class="mt-2.5 flex items-center justify-between">
-                  <p class="text-xs font-semibold text-ink-500">GHS 3.67</p>
+                  <p class="text-xs font-semibold text-ink-500">{{ money(chargeTotal(3.67)) }}</p>
                   <span class="grid h-7 w-7 place-items-center rounded-full bg-brand-600 text-white"><PhArrowRight :size="14" weight="bold" /></span>
                 </div>
               </div>
@@ -152,7 +153,7 @@ const perks = [
                 <NetworkLogo code="TELECEL" size="md" rounded="rounded-xl" />
                 <p class="mt-2.5 font-display text-2xl font-extrabold leading-none text-ink-900">10 GB</p>
                 <div class="mt-2.5 flex items-center justify-between">
-                  <p class="text-xs font-semibold text-ink-500">GHS 34.00</p>
+                  <p class="text-xs font-semibold text-ink-500">{{ money(chargeTotal(34)) }}</p>
                   <span class="grid h-7 w-7 place-items-center rounded-full bg-[#e11d3f] text-white"><PhArrowRight :size="14" weight="bold" /></span>
                 </div>
               </div>
@@ -227,7 +228,7 @@ const perks = [
               :href="`#/n/${activeNetwork.code}`"
               class="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-brand-600 shadow-[0_10px_26px_-24px_rgba(10,18,53,0.4)] hover:border-brand-200 hover:text-brand-700"
             >
-              View all {{ activeNetwork.name }} bundles from {{ money(Math.min(...packages.map((p) => Number(p.sell_price)))) }}
+              View all {{ activeNetwork.name }} bundles from {{ money(chargeTotal(Math.min(...packages.map((p) => Number(p.sell_price))))) }}
               <PhArrowRight :size="15" weight="bold" />
             </a>
           </div>

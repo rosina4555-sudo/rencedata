@@ -124,6 +124,7 @@ export const adminApi = {
 
   getSite: () => adminRequest('GET', '/v1/admin/site'),
   setSite: (closed) => adminRequest('PUT', '/v1/admin/site', { closed }),
+  setFeeEnabled: (enabled) => adminRequest('PUT', '/v1/admin/site', { fee_enabled: enabled }),
 
   getNetworks: () => adminRequest('GET', '/v1/admin/networks'),
   updateNetwork: (id, data) => adminRequest('PUT', `/v1/admin/networks/${id}`, data),

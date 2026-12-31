@@ -9,6 +9,7 @@ import NetworkLogo from '../components/NetworkLogo.vue'
 import { api } from '../services/api'
 import { networkStyle } from '../site'
 import { money } from '../utils/format'
+import { chargeTotal } from '../utils/fee'
 import { useCatalogRefresh } from '../composables/useCatalogRefresh'
 
 const props = defineProps({ networkCode: { type: String, required: true } })
@@ -86,7 +87,7 @@ useCatalogRefresh(refreshCatalog)
             <h1 class="mt-1 font-display text-3xl font-extrabold text-ink-900 sm:text-4xl">{{ network?.name || style.name }} data bundles</h1>
             <p class="mt-1 text-sm text-ink-500">
               Instant delivery · {{ packages.length }} bundle{{ packages.length === 1 ? '' : 's' }}
-              <template v-if="packages.length"> · from {{ money(lowestPrice) }}</template>
+              <template v-if="packages.length"> · from {{ money(chargeTotal(lowestPrice)) }}</template>
             </p>
           </div>
         </div>

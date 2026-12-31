@@ -11,7 +11,8 @@ import PackageCardSkeleton from '../components/PackageCardSkeleton.vue'
 import { storefrontApi } from '../services/storeApi'
 import { SITE, networkStyle } from '../site'
 import { toastErr, toastOk } from '../services/toast'
-import { timeAgo } from '../utils/format'
+import { money, timeAgo } from '../utils/format'
+import { chargeTotal, feeAmount } from '../utils/fee'
 import { useCatalogRefresh } from '../composables/useCatalogRefresh'
 
 const props = defineProps({
@@ -290,7 +291,10 @@ useCatalogRefresh(refreshCatalog)
               <p v-if="displayCaption(p)" class="mt-1.5 text-xs text-ink-500">{{ displayCaption(p) }}</p>
               <div class="min-h-4 flex-1"></div>
               <div class="flex items-center justify-between gap-3 border-t border-line pt-4">
-                <p class="whitespace-nowrap font-display text-lg font-extrabold text-ink-900">GHS {{ Number(p.sell_price).toFixed(2) }}</p>
+                <div>
+                  <p class="whitespace-nowrap font-display text-lg font-extrabold leading-none text-ink-900">{{ money(chargeTotal(p.sell_price)) }}</p>
+                  <p v-if="feeAmount(p.sell_price) > 0" class="mt-1 text-[10px] font-medium text-ink-400">incl. fee</p>
+                </div>
                 <button
                   class="btn shrink-0 bg-gradient-to-r px-3.5 py-2 text-[13px] shadow-none hover:brightness-95"
                   :class="[networkStyle(p.network_code).btn, networkStyle(p.network_code).text]"
