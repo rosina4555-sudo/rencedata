@@ -36,12 +36,16 @@ const links = [
       </nav>
 
       <button
-        class="grid h-10 w-10 place-items-center rounded-xl border border-line text-ink-700 md:hidden"
+        class="grid h-10 w-10 place-items-center rounded-xl border border-transparent transition-all duration-200 active:scale-95 md:hidden"
+        :class="open
+          ? 'bg-accent-400 text-brand-950 shadow-[0_8px_18px_-8px_rgba(217,169,0,0.8)]'
+          : 'bg-gradient-to-br from-brand-600 to-brand-800 text-white shadow-[0_8px_18px_-8px_rgba(18,57,214,0.9)]'"
         aria-label="Menu"
+        :aria-expanded="open"
         @click="open = !open"
       >
-        <PhX v-if="open" :size="20" />
-        <PhList v-else :size="20" />
+        <PhX v-if="open" :size="20" weight="bold" />
+        <PhList v-else :size="21" weight="bold" />
       </button>
     </div>
 
