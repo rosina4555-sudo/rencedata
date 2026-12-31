@@ -105,20 +105,16 @@ const perks = [
       <div class="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-950 via-brand-800 to-brand-600 shadow-[0_30px_60px_-40px_rgba(11,28,94,0.65)] sm:rounded-[2.5rem]">
         <div class="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-accent-400/20 blur-3xl"></div>
         <div class="pointer-events-none absolute -bottom-32 left-1/4 h-72 w-72 rounded-full bg-brand-400/20 blur-3xl"></div>
-        <div class="relative grid items-center gap-10 px-5 py-8 sm:px-10 sm:py-12 lg:grid-cols-[1.05fr_0.95fr]">
+        <div class="relative grid items-center gap-8 px-5 py-6 sm:px-10 sm:py-8 lg:grid-cols-[1.05fr_0.95fr]">
         <div>
-          <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-semibold text-white">
-            <span class="h-1.5 w-1.5 rounded-full bg-accent-400"></span>
-            Instant data bundles
-          </span>
-          <h1 class="mt-4 max-w-xl font-display text-3xl font-extrabold leading-[1.08] text-white sm:text-5xl lg:text-[3.35rem]">
+          <h1 class="max-w-xl font-display text-3xl font-extrabold leading-[1.08] text-white sm:text-5xl lg:text-[3.35rem]">
             Affordable data,
             <span class="block text-accent-400">delivered instantly.</span>
           </h1>
-          <p class="mt-4 max-w-md text-sm leading-relaxed text-white/70 sm:text-base">
+          <p class="mt-3 max-w-md text-sm leading-relaxed text-white/70 sm:text-base">
             MTN, Telecel and AirtelTigo bundles. Pay with mobile money or card and get connected in seconds.
           </p>
-          <div class="mt-6 flex flex-wrap items-center gap-3">
+          <div class="mt-5 flex flex-wrap items-center gap-3">
             <a href="#bundles" class="btn btn-accent px-6 py-3 text-base">
               Buy data now
               <PhArrowRight :size="18" weight="bold" />
@@ -128,7 +124,7 @@ const perks = [
               Sell on RenceData
             </a>
           </div>
-          <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-white/70">
+          <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-white/70">
             <span class="inline-flex items-center gap-1.5"><PhLightning :size="15" weight="fill" class="text-accent-400" /> Instant delivery</span>
             <span class="inline-flex items-center gap-1.5"><PhShieldCheck :size="15" weight="fill" class="text-accent-400" /> Secure payment</span>
             <span class="inline-flex items-center gap-1.5"><PhHeadset :size="15" weight="fill" class="text-accent-400" /> 24/7 support</span>
@@ -136,32 +132,32 @@ const perks = [
         </div>
 
         <div class="relative hidden sm:block">
-          <div class="relative rounded-3xl border border-white/10 bg-white/10 p-4 backdrop-blur-sm sm:p-5">
+          <div class="relative rounded-3xl border border-white/10 bg-white/10 p-3.5 backdrop-blur-sm sm:p-4">
             <div class="flex items-center justify-between px-1">
               <p class="text-xs font-semibold text-white/70">Popular right now</p>
               <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-400/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-300">
                 <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span> Instant
               </span>
             </div>
-            <div class="mt-4 grid grid-cols-2 gap-3">
-              <div class="rounded-2xl bg-white p-4 shadow-sm">
+            <div class="mt-3 grid grid-cols-2 gap-3">
+              <div class="rounded-2xl bg-white p-3.5 shadow-sm">
                 <NetworkLogo code="AT" size="md" rounded="rounded-xl" />
-                <p class="mt-3 font-display text-2xl font-extrabold leading-none text-ink-900">1 GB</p>
-                <div class="mt-3 flex items-center justify-between">
+                <p class="mt-2.5 font-display text-2xl font-extrabold leading-none text-ink-900">1 GB</p>
+                <div class="mt-2.5 flex items-center justify-between">
                   <p class="text-xs font-semibold text-ink-500">GHS 3.67</p>
                   <span class="grid h-7 w-7 place-items-center rounded-full bg-brand-600 text-white"><PhArrowRight :size="14" weight="bold" /></span>
                 </div>
               </div>
-              <div class="translate-y-3 rounded-2xl bg-white p-4 shadow-sm">
+              <div class="translate-y-2 rounded-2xl bg-white p-3.5 shadow-sm">
                 <NetworkLogo code="TELECEL" size="md" rounded="rounded-xl" />
-                <p class="mt-3 font-display text-2xl font-extrabold leading-none text-ink-900">10 GB</p>
-                <div class="mt-3 flex items-center justify-between">
+                <p class="mt-2.5 font-display text-2xl font-extrabold leading-none text-ink-900">10 GB</p>
+                <div class="mt-2.5 flex items-center justify-between">
                   <p class="text-xs font-semibold text-ink-500">GHS 34.00</p>
                   <span class="grid h-7 w-7 place-items-center rounded-full bg-[#e11d3f] text-white"><PhArrowRight :size="14" weight="bold" /></span>
                 </div>
               </div>
             </div>
-            <div class="mt-6 flex items-center gap-3 rounded-2xl bg-brand-950/30 p-3 ring-1 ring-white/10">
+            <div class="mt-4 flex items-center gap-3 rounded-2xl bg-brand-950/30 p-3 ring-1 ring-white/10">
               <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-accent-400 text-brand-950">
                 <PhLightning :size="17" weight="fill" />
               </span>
@@ -178,7 +174,7 @@ const perks = [
 
     <main class="mx-auto max-w-6xl px-4 sm:px-6">
       <!-- Bundles -->
-      <section id="bundles" class="scroll-mt-20 pb-12 pt-5 sm:pb-16 sm:pt-7">
+      <section id="bundles" class="scroll-mt-20 pb-12 pt-4 sm:pb-16 sm:pt-5">
         <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-600">Data bundles</p>
