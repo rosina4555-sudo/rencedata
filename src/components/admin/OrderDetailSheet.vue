@@ -24,7 +24,7 @@ watch(() => props.order?.id, () => {
 })
 
 const canRefund = computed(() => props.order?.needs_review && !props.order?.refund)
-const canRetry = computed(() => ['PAID', 'FAILED', 'SUPERVISED', 'EXPIRED'].includes(props.order?.status))
+const canRetry = computed(() => ['FAILED', 'EXPIRED'].includes(props.order?.status))
 const statusOptions = ['SUCCESS', 'FAILED', 'SUPERVISED', 'EXPIRED', 'REFUNDED']
 
 function actorLabel(actor) {
@@ -162,6 +162,15 @@ function timelineDot(status) {
                 </div>
               </div>
             </section>
+
+            <div v-if="order.status === 'SUPERVISED'" class="rounded-2xl border border-amber-200 bg-amber-50/80 p-4">
+              <p class="flex items-center gap-2 text-xs font-bold text-amber-900">
+                <PhWarningCircle class="h-4 w-4 shrink-0" weight="fill" /> Under provider review
+              </p>
+              <p class="mt-1.5 text-xs leading-relaxed text-amber-800">
+                DataPadi is reviewing this order. It will not be resubmitted automatically. Resolve it in the DataPadi console, or refund the customer.
+              </p>
+            </div>
 
             <div v-if="order.failure_reason" class="rounded-2xl border border-rose-200 bg-rose-50/80 p-4">
               <p class="flex items-center gap-2 text-xs font-bold text-rose-800">
