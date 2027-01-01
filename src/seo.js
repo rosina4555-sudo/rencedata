@@ -1,6 +1,6 @@
 import { SITE, NETWORKS } from './site'
 
-export const SITE_URL = 'https://rencedata.onrender.com'
+export const SITE_URL = 'https://rencedata.online'
 export const DEFAULT_TITLE = 'RenceData — Buy MTN, Telecel & AirtelTigo Data Bundles in Ghana'
 export const DEFAULT_DESCRIPTION =
   'Buy affordable MTN, Telecel and AirtelTigo data bundles in Ghana with instant delivery. Pay securely with mobile money, card or bank transfer on RenceData.'

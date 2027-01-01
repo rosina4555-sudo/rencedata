@@ -9,7 +9,7 @@ export const SITE = {
   supportPhone: '0593432753',
   supportPhoneAlt: '0507423334',
   whatsapp: '233593432753',
-  website: 'www.rencedata.online',
+  website: 'rencedata.online',
   networksServed: 'MTN · Telecel · AirtelTigo',
   copyright: '© 2026 RenceData · Your trusted data partner in Ghana',
 }

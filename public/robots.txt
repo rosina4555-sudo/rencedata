@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://rencedata.onrender.com/sitemap.xml
+Sitemap: https://rencedata.online/sitemap.xml
