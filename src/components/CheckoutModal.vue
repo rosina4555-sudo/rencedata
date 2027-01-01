@@ -30,6 +30,13 @@ const subtotal = computed(() => Number(props.pkg?.sell_price || 0))
 const fee = computed(() => feeAmount(subtotal.value))
 const total = computed(() => chargeTotal(subtotal.value))
 const feeRate = computed(() => feePercent())
+const trackHref = computed(() => {
+  const ref = order.value?.reference
+  if (!ref) return props.storeSlug ? `#/s/${props.storeSlug}/track` : '#/track'
+  return props.storeSlug
+    ? `#/s/${props.storeSlug}/track?ref=${encodeURIComponent(ref)}`
+    : `#/track?ref=${encodeURIComponent(ref)}`
+})
 
 const networkCode = computed(() => props.pkg?.network_code || '')
 const networkName = computed(() => phoneNetworkLabel(networkCode.value))
@@ -245,7 +252,7 @@ const statusCopy = computed(() => {
               <div class="mt-1 flex justify-between"><span class="text-ink-500">Phone</span><span class="font-semibold">{{ order.customer_phone }}</span></div>
             </div>
             <div class="mt-2 flex w-full gap-2">
-              <a v-if="order" :href="`#/track?ref=${order.reference}`" class="btn btn-ghost flex-1" @click="$emit('close')">Track order</a>
+              <a v-if="order" :href="trackHref" class="btn btn-ghost flex-1" @click="$emit('close')">Track order</a>
               <button class="btn btn-primary flex-1" @click="$emit('close')">Done</button>
             </div>
           </div>

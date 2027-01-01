@@ -60,6 +60,8 @@ export const storefrontApi = {
     request('GET', `/v1/storefronts/${encodeURIComponent(slug)}/last-delivered`, null, { allow401: true }),
   createOrder: (slug, packageId, phone) =>
     request('POST', `/v1/storefronts/${encodeURIComponent(slug)}/orders`, { package_id: packageId, phone }, { allow401: true }),
+  lookupOrders: (slug, q) =>
+    request('GET', `/v1/storefronts/${encodeURIComponent(slug)}/orders/lookup?q=${encodeURIComponent(q)}`, null, { allow401: true }),
 }
 
 /* ── Seller console ─────────────────────────────────── */

@@ -2,12 +2,13 @@
 import { ref, computed, onMounted, watch } from 'vue'
 import {
   PhClock, PhLightning, PhMagnifyingGlass, PhSealCheck, PhShareNetwork,
-  PhShieldCheck, PhShoppingCartSimple, PhTray, PhWhatsappLogo,
+  PhShieldCheck, PhShoppingCartSimple, PhTray, PhWhatsappLogo, PhPackage,
 } from '@phosphor-icons/vue'
 import CheckoutModal from '../components/CheckoutModal.vue'
 import LoadError from '../components/LoadError.vue'
 import NetworkLogo from '../components/NetworkLogo.vue'
 import PackageCardSkeleton from '../components/PackageCardSkeleton.vue'
+import StoreTrackOrders from '../components/StoreTrackOrders.vue'
 import { storefrontApi } from '../services/storeApi'
 import { networkStyle } from '../site'
 import { toastErr, toastOk } from '../services/toast'
@@ -28,6 +29,7 @@ const loading = ref(true)
 const error = ref('')
 const selected = ref(null)
 const query = ref('')
+const isTracking = computed(() => String(props.networkCode || '').toLowerCase() === 'track')
 
 const tabs = computed(() => {
   const codes = []
@@ -67,7 +69,9 @@ async function load() {
     loading.value = false
     if (shop.value) {
       setSeo({
-        title: `${shop.value.name} — Buy Data Bundles | RenceData`,
+        title: isTracking.value
+          ? `Track Order — ${shop.value.name} | RenceData`
+          : `${shop.value.name} — Buy Data Bundles | RenceData`,
         description: shop.value.description || shop.value.tagline || `Buy instant MTN, Telecel and AirtelTigo data bundles from ${shop.value.name} on RenceData.`,
         path: `/#/s/${props.slug}`,
       })
@@ -166,6 +170,11 @@ useCatalogRefresh(refreshCatalog)
           <span v-if="shop" class="truncate font-display text-sm font-extrabold text-ink-900 sm:text-base">{{ shop.name }}</span>
         </a>
         <div class="flex items-center gap-2">
+          <a :href="`#/s/${slug}/track`" class="btn btn-ghost px-3 py-2 text-xs sm:px-3.5 sm:text-sm" aria-label="Track an order from this shop">
+            <PhPackage :size="16" />
+            <span class="hidden sm:inline">Track order</span>
+            <span class="sm:hidden">Track</span>
+          </a>
           <button type="button" class="btn btn-ghost px-3.5 py-2 text-sm" aria-label="Share this store" @click="shareStore">
             <PhShareNetwork :size="17" weight="bold" />
             <span class="hidden sm:inline">Share store</span>
@@ -218,6 +227,8 @@ useCatalogRefresh(refreshCatalog)
       </div>
 
       <template v-else-if="shop">
+        <StoreTrackOrders v-if="isTracking" :slug="slug" :shop-name="shop.name" />
+        <template v-else>
         <section v-if="shop.closed" class="mt-5 rounded-3xl border border-line bg-white p-8 text-center sm:p-12">
           <span class="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-brand-50 text-brand-600">
             <PhClock :size="28" weight="duotone" />
@@ -348,6 +359,7 @@ useCatalogRefresh(refreshCatalog)
           <p class="mt-3 font-display font-bold text-ink-900">No bundles here yet</p>
           <p class="mt-1 text-sm text-ink-500">This seller has not added bundles for this network.</p>
         </div>
+        </template>
         </template>
       </template>
     </div>

@@ -1,0 +1,174 @@
+<script setup>
+import { ref, onMounted, onUnmounted } from 'vue'
+import { PhMagnifyingGlass, PhArrowLeft, PhCircleNotch, PhCheckCircle, PhWarningCircle, PhWifiHigh, PhClock, PhArrowsClockwise } from '@phosphor-icons/vue'
+import StatusPill from './StatusPill.vue'
+import { storefrontApi } from '../services/storeApi'
+import { money, formatDate } from '../utils/format'
+import { networkStyle } from '../site'
+
+const props = defineProps({
+  slug: { type: String, required: true },
+  shopName: { type: String, default: 'Shop' },
+})
+
+const query = ref('')
+const lastQuery = ref('')
+const orders = ref([])
+const loading = ref(false)
+const error = ref('')
+let timer = null
+
+function readQueryFromHash() {
+  const q = (window.location.hash.split('?')[1] || '')
+  const params = new URLSearchParams(q)
+  return params.get('ref') || params.get('q') || params.get('phone') || ''
+}
+
+async function lookup(value = null, silent = false) {
+  const raw = (value ?? query.value).trim()
+  if (!raw) {
+    error.value = 'Enter your phone number or order reference.'
+    return
+  }
+  lastQuery.value = raw
+  if (!silent) {
+    loading.value = true
+    error.value = ''
+  }
+  try {
+    const res = await storefrontApi.lookupOrders(props.slug, raw)
+    orders.value = res.data || []
+    if (!silent && !orders.value.length) {
+      error.value = 'No orders found for that phone number or reference in this shop.'
+    }
+    if (orders.value.some((o) => ['PENDING_PAYMENT', 'PAID', 'SUBMITTED'].includes(o.status))) startPolling()
+    else stopPolling()
+  } catch (err) {
+    if (!silent) {
+      orders.value = []
+      error.value = err?.message || 'Could not look up orders. Please try again.'
+      stopPolling()
+    }
+  } finally {
+    if (!silent) loading.value = false
+  }
+}
+
+function startPolling() {
+  if (timer) return
+  timer = setInterval(() => {
+    if (lastQuery.value) lookup(lastQuery.value, true)
+  }, 5000)
+}
+function stopPolling() {
+  if (timer) clearInterval(timer)
+  timer = null
+}
+
+onMounted(() => {
+  const preset = readQueryFromHash()
+  if (preset) {
+    query.value = preset
+    lookup(preset)
+  }
+})
+onUnmounted(stopPolling)
+</script>
+
+<template>
+  <div class="mt-5">
+    <a :href="`#/s/${slug}`" class="inline-flex items-center gap-1.5 text-xs font-bold text-ink-500 hover:text-brand-700">
+      <PhArrowLeft class="h-4 w-4" /> Back to {{ shopName }}
+    </a>
+
+    <h1 class="mt-3 font-display text-2xl font-extrabold text-ink-900 sm:text-3xl">Track your order</h1>
+    <p class="mt-1 text-sm text-ink-500">Enter the phone number or order reference used in this shop.</p>
+
+    <form class="mt-4 flex gap-2 rounded-2xl border border-line bg-white p-2 shadow-[0_12px_30px_-26px_rgba(10,18,53,0.35)]" @submit.prevent="lookup()">
+      <div class="flex flex-1 items-center gap-2 px-2">
+        <PhMagnifyingGlass class="h-4 w-4 shrink-0 text-ink-300" />
+        <input
+          v-model="query"
+          class="w-full bg-transparent py-2 text-sm outline-none placeholder:text-ink-300"
+          placeholder="Phone number or reference (e.g. 0245000000)"
+          aria-label="Phone number or order reference"
+        />
+      </div>
+      <button class="btn btn-primary" :disabled="loading">
+        <PhCircleNotch v-if="loading" class="h-4 w-4 animate-spin" />
+        Track
+      </button>
+    </form>
+
+    <p v-if="error" class="mt-3 flex items-center gap-1.5 rounded-xl bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+      <PhWarningCircle class="h-3.5 w-3.5 shrink-0" /> {{ error }}
+    </p>
+
+    <template v-if="orders.length">
+      <div class="mt-4 flex items-center justify-between gap-2">
+        <p class="text-xs font-semibold text-ink-500">{{ orders.length }} order{{ orders.length === 1 ? '' : 's' }} found</p>
+        <button class="btn btn-ghost px-3 py-2 text-xs" :disabled="loading" @click="lookup(lastQuery)">
+          <PhArrowsClockwise class="h-3.5 w-3.5" :class="{ 'animate-spin': loading }" /> Refresh
+        </button>
+      </div>
+
+      <div class="mt-3 space-y-4">
+        <div v-for="order in orders" :key="order.id" class="overflow-hidden rounded-3xl border border-line bg-white shadow-[0_12px_30px_-26px_rgba(10,18,53,0.35)]">
+          <div class="flex items-center justify-between gap-3 bg-gradient-to-r p-4" :class="[networkStyle(order.network_code).cap, networkStyle(order.network_code).text]">
+            <div>
+              <p class="text-[11px] font-bold uppercase opacity-75">Order</p>
+              <p class="font-display text-lg font-extrabold">{{ order.reference }}</p>
+            </div>
+            <PhWifiHigh class="h-6 w-6 opacity-80" />
+          </div>
+
+          <div class="space-y-2.5 p-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-ink-500">Status</span>
+              <StatusPill :status="order.status" />
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-ink-500">Bundle</span>
+              <span class="text-xs font-semibold text-ink-900">{{ order.package_name }}</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-ink-500">Phone</span>
+              <span class="text-xs font-semibold text-ink-900">{{ order.customer_phone }}</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-ink-500">Amount</span>
+              <span class="text-xs font-semibold text-ink-900">{{ money(order.sell_amount) }}</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-ink-500">Placed</span>
+              <span class="text-xs font-semibold text-ink-900">{{ formatDate(order.created_at) }}</span>
+            </div>
+
+            <div class="mt-1 flex items-start gap-2 rounded-2xl bg-brand-50/70 p-3 text-xs leading-relaxed text-brand-900">
+              <template v-if="order.status === 'SUCCESS'">
+                <PhCheckCircle class="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                Delivered. Your bundle is active on your phone.
+              </template>
+              <template v-else-if="['FAILED', 'SUPERVISED', 'EXPIRED'].includes(order.status)">
+                <PhWarningCircle class="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                This order needs review. Please contact the shop for help.
+              </template>
+              <template v-else-if="order.status === 'REFUNDED'">
+                <PhCheckCircle class="mt-0.5 h-4 w-4 shrink-0 text-violet-600" />
+                This order was refunded to your payment method.
+              </template>
+              <template v-else-if="order.status === 'PAID' || order.status === 'SUBMITTED'">
+                <PhClock class="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
+                Payment received. Your order is being processed — this page updates automatically.
+              </template>
+              <template v-else>
+                <PhClock class="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
+                Waiting for payment confirmation — this page updates automatically.
+              </template>
+            </div>
+          </div>
+        </div>
+      </div>
+    </template>
+  </div>
+</template>
