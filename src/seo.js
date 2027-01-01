@@ -23,6 +23,7 @@ export function setSeo({
   type = 'website',
   image = DEFAULT_IMAGE,
   robots = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
+  siteName = 'RenceData',
 } = {}) {
   const url = `${SITE_URL}${path.startsWith('/') ? path : `/${path}`}`
   const imageUrl = image.startsWith('http') ? image : `${SITE_URL}${image}`
@@ -31,6 +32,7 @@ export function setSeo({
   upsertMeta('name', 'description', description)
   upsertMeta('name', 'robots', robots)
   upsertMeta('property', 'og:type', type)
+  upsertMeta('property', 'og:site_name', siteName)
   upsertMeta('property', 'og:title', title)
   upsertMeta('property', 'og:description', description)
   upsertMeta('property', 'og:url', url)

@@ -10,6 +10,7 @@ import NetworkLogo from '../components/NetworkLogo.vue'
 import PackageCardSkeleton from '../components/PackageCardSkeleton.vue'
 import StoreTrackOrders from '../components/StoreTrackOrders.vue'
 import { storefrontApi } from '../services/storeApi'
+import { apiBase } from '../services/api'
 import { networkStyle } from '../site'
 import { toastErr, toastOk } from '../services/toast'
 import { money, timeAgo } from '../utils/format'
@@ -68,12 +69,13 @@ async function load() {
     packages.value = pkgs.data || []
     loading.value = false
     if (shop.value) {
+      const tagline = shop.value.tagline ? ` — ${shop.value.tagline}` : ''
       setSeo({
-        title: isTracking.value
-          ? `Track Order — ${shop.value.name} | RenceData`
-          : `${shop.value.name} — Buy Data Bundles | RenceData`,
-        description: shop.value.description || shop.value.tagline || `Buy instant MTN, Telecel and AirtelTigo data bundles from ${shop.value.name} on RenceData.`,
+        title: isTracking.value ? `Track Order — ${shop.value.name}` : `${shop.value.name}${tagline}`,
+        description: shop.value.description || shop.value.tagline || `Buy instant data bundles from ${shop.value.name}.`,
         path: `/#/s/${props.slug}`,
+        image: `${apiBase()}/s/${props.slug}/og-image.png`,
+        siteName: shop.value.name,
       })
     }
     storefrontApi.lastDelivered(props.slug)
@@ -113,14 +115,14 @@ const supportWa = computed(() => {
 })
 
 function storeLink() {
-  return `${window.location.origin}${window.location.pathname}#/s/${props.slug}`
+  return `${apiBase()}/s/${props.slug}`
 }
 
 async function shareStore() {
   const url = storeLink()
   const shareData = {
-    title: shop.value?.name || 'RenceData shop',
-    text: shop.value?.tagline || `Buy data bundles from ${shop.value?.name || 'this shop'} on RenceData.`,
+    title: shop.value?.name || 'Data shop',
+    text: shop.value?.tagline || shop.value?.description || `Buy data bundles from ${shop.value?.name || 'this shop'}.`,
     url,
   }
   try {

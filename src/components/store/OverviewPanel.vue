@@ -7,6 +7,7 @@ import {
 import NetworkLogo from '../NetworkLogo.vue'
 import StatusPill from '../StatusPill.vue'
 import { storeApi } from '../../services/storeApi'
+import { apiBase } from '../../services/api'
 import { money, formatDate } from '../../utils/format'
 
 const props = defineProps({
@@ -23,7 +24,7 @@ const ordersTotal = ref(0)
 const packageStats = ref({ active: 0, total: 0 })
 const loadingOverview = ref(true)
 
-const shopUrl = computed(() => `${window.location.origin}${window.location.pathname}#/s/${props.store?.slug || ''}`)
+const shopUrl = computed(() => `${apiBase()}/s/${props.store?.slug || ''}`)
 
 const stats = computed(() => [
   { label: 'Total earned', value: money((summaryData.value?.lifetime_credit_minor || 0) / 100), icon: PhTrendUp, bg: 'bg-emerald-50', fg: 'text-emerald-600' },
