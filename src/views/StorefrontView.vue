@@ -115,7 +115,7 @@ const supportWa = computed(() => {
 })
 
 function storeLink() {
-  return `${window.location.origin}/#/s/${props.slug}`
+  return `${window.location.origin}/s/${props.slug}`
 }
 
 async function shareStore() {
