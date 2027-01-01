@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import {
-  PhArrowRight, PhLightning, PhShieldCheck, PhSealCheck, PhHeadset, PhStorefront, PhTray, PhMegaphone,
+  PhArrowRight, PhLightning, PhShieldCheck, PhSealCheck, PhHeadset, PhStorefront, PhTray, PhMegaphone, PhPackage,
 } from '@phosphor-icons/vue'
 import SiteHeader from '../components/SiteHeader.vue'
 import PackageCard from '../components/PackageCard.vue'
@@ -180,6 +180,10 @@ const perks = [
             <a href="#bundles" class="btn btn-accent px-6 py-3 text-base">
               Buy data now
               <PhArrowRight :size="18" weight="bold" />
+            </a>
+            <a href="#/track" class="btn border border-white/15 bg-white/10 px-5 py-3 text-base text-white hover:bg-white/15">
+              <PhPackage :size="18" />
+              Track order
             </a>
             <a href="#/store-guide" class="btn border border-white/15 bg-white/10 px-6 py-3 text-base text-white hover:bg-white/15">
               <PhStorefront :size="18" />
