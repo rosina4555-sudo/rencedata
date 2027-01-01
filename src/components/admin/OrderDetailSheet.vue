@@ -31,7 +31,8 @@ function actorLabel(actor) {
   const value = String(actor || 'system')
   if (value === 'paystack') return 'Paystack'
   if (value === 'customer') return 'Customer'
-  if (value === 'system' || value === 'worker') return 'Worker'
+  if (value === 'worker') return 'Worker'
+  if (value === 'system') return 'System (legacy)'
   if (value.startsWith('admin:')) {
     const id = value.split(':')[1]
     return id ? `Admin #${id}` : 'Admin'
@@ -47,7 +48,8 @@ function actorTone(actor) {
   const value = String(actor || 'system')
   if (value.startsWith('admin:')) return 'bg-violet-50 text-violet-700 ring-violet-100'
   if (value === 'paystack') return 'bg-emerald-50 text-emerald-700 ring-emerald-100'
-  if (value === 'system' || value === 'worker') return 'bg-sky-50 text-sky-700 ring-sky-100'
+  if (value === 'worker') return 'bg-sky-50 text-sky-700 ring-sky-100'
+  if (value === 'system') return 'bg-amber-50 text-amber-700 ring-amber-100'
   if (value === 'customer') return 'bg-slate-100 text-slate-600 ring-slate-200'
   return 'bg-brand-50 text-brand-700 ring-brand-100'
 }
