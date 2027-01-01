@@ -126,7 +126,7 @@ const maxDaily = computed(() => Math.max(1, ...(data.value?.daily || []).map((d)
         <div class="glass overflow-hidden rounded-3xl">
           <div class="flex items-center justify-between border-b border-line/70 px-4 py-3">
             <p class="font-display font-extrabold text-ink-900">Recent orders</p>
-            <button class="text-xs font-bold text-brand-700 hover:underline" @click="emit('go', 'orders')">View all</button>
+            <button class="inline-flex items-center gap-1 rounded-full bg-brand-50 px-3 py-1.5 text-[11px] font-bold text-brand-700 hover:bg-brand-100" @click="emit('go', 'orders')">View all <PhArrowRight class="h-3.5 w-3.5" weight="bold" /></button>
           </div>
           <div v-if="(data.recent_orders || []).length" class="divide-y divide-line/60">
             <button

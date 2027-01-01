@@ -2,6 +2,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { PhFloppyDisk, PhCircleNotch, PhWarningCircle, PhWifiHigh } from '@phosphor-icons/vue'
 import LoadError from '../LoadError.vue'
+import Pagination from '../Pagination.vue'
 import { storeApi } from '../../services/storeApi'
 import { toastOk, toastErr } from '../../services/toast'
 import { money } from '../../utils/format'
@@ -14,19 +15,33 @@ const drafts = ref({})
 const saving = ref({})
 const toggling = ref({})
 const bulkBusy = ref(null)
+const page = ref(1)
+const perPage = 8
 
-const groups = computed(() => {
+const totalPages = computed(() => Math.max(1, Math.ceil(packages.value.length / perPage)))
+const paged = computed(() => packages.value.slice((page.value - 1) * perPage, page.value * perPage))
+const totalsByCode = computed(() => {
   const map = new Map()
   for (const p of packages.value) {
+    const code = p.network_code || 'OTHER'
+    const row = map.get(code) || { total: 0, active: 0 }
+    row.total++
+    if (p.is_active) row.active++
+    map.set(code, row)
+  }
+  return map
+})
+const groups = computed(() => {
+  const map = new Map()
+  for (const p of paged.value) {
     const code = p.network_code || 'OTHER'
     if (!map.has(code)) map.set(code, [])
     map.get(code).push(p)
   }
-  return [...map.entries()].map(([code, items]) => ({
-    code,
-    items,
-    active: items.filter((p) => p.is_active).length,
-  }))
+  return [...map.entries()].map(([code, items]) => {
+    const totals = totalsByCode.value.get(code) || { total: items.length, active: 0 }
+    return { code, items, active: totals.active, total: totals.total }
+  })
 })
 
 const activeCount = computed(() => packages.value.filter((p) => p.is_active).length)
@@ -37,6 +52,7 @@ async function load(silent = false) {
   try {
     const res = await storeApi.packages()
     packages.value = res.data || []
+    if ((page.value - 1) * perPage >= packages.value.length) page.value = 1
     const d = {}
     for (const p of packages.value) d[p.package_id] = String(Number(p.sell_price).toFixed(2))
     drafts.value = d
@@ -118,6 +134,11 @@ async function bulkToggle(networkCode, active) {
   }
 }
 
+function changePage(p) {
+  page.value = p
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
 onMounted(() => load())
 </script>
 
@@ -157,7 +178,7 @@ onMounted(() => load())
           <PhWifiHigh class="h-4 w-4" />
           <span class="font-display text-sm font-extrabold">{{ networkStyle(g.code).name }}</span>
           <div class="ml-auto flex items-center gap-1.5">
-            <span class="rounded-full bg-black/10 px-2 py-0.5 text-[10px] font-bold">{{ g.active }}/{{ g.items.length }} on</span>
+            <span class="rounded-full bg-black/10 px-2 py-0.5 text-[10px] font-bold">{{ g.active }}/{{ g.total }} on</span>
             <button
               class="rounded-full bg-white/25 px-2 py-0.5 text-[10px] font-bold hover:bg-white/40 disabled:opacity-50"
               :disabled="bulkBusy !== null"
@@ -218,11 +239,16 @@ onMounted(() => load())
         </div>
       </section>
 
-      <p v-if="!groups.length" class="glass rounded-3xl p-8 text-center text-sm text-ink-500">No packages are available yet.</p>
-      <p v-else class="flex items-start gap-1.5 text-[11px] text-ink-500">
-        <PhWarningCircle class="mt-0.5 h-3.5 w-3.5 shrink-0" />
-        Profit is added to your wallet only when an order is delivered successfully.
-      </p>
+      <p v-if="!packages.length" class="rounded-3xl border border-line bg-white p-8 text-center text-sm text-ink-500">No packages are available yet.</p>
+      <template v-else>
+        <div v-if="totalPages > 1" class="rounded-2xl border border-line bg-white px-4">
+          <Pagination :page="page" :last-page="totalPages" :total="packages.length" @update:page="changePage" />
+        </div>
+        <p class="flex items-start gap-1.5 text-[11px] text-ink-500">
+          <PhWarningCircle class="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          Profit is credited when payment is confirmed and reversed if the order is refunded.
+        </p>
+      </template>
     </div>
   </div>
 </template>

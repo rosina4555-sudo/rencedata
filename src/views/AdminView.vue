@@ -31,6 +31,14 @@ const tabs = [
   { key: 'settings', label: 'Settings', icon: PhGear },
 ]
 
+const tabGroups = [
+  { label: 'Overview', keys: ['overview'] },
+  { label: 'Sales', keys: ['orders', 'refunds', 'withdrawals'] },
+  { label: 'Catalog', keys: ['packages', 'agent-pricing'] },
+  { label: 'Stores', keys: ['stores'] },
+  { label: 'System', keys: ['notifications', 'settings'] },
+].map((g) => ({ label: g.label, items: g.keys.map((k) => tabs.find((t) => t.key === k)).filter(Boolean) }))
+
 const validKeys = tabs.map((t) => t.key)
 const initial = props.initialTab || props.initialSection
 const tab = ref(validKeys.includes(initial) ? initial : 'overview')
@@ -88,17 +96,22 @@ onMounted(async () => {
     <div class="mx-auto mt-6 flex max-w-6xl gap-6 px-4 sm:px-6">
       <!-- Sidebar -->
       <aside class="hidden w-52 shrink-0 lg:block">
-        <nav class="sticky top-24 space-y-1 rounded-2xl border border-line bg-white p-2">
-          <button
-            v-for="t in tabs"
-            :key="t.key"
-            class="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-colors"
-            :class="tab === t.key ? 'bg-brand-50 text-brand-700' : 'text-ink-700 hover:bg-brand-50/60'"
-            @click="go(t.key)"
-          >
-            <component :is="t.icon" :size="18" :weight="tab === t.key ? 'duotone' : 'regular'" />
-            {{ t.label }}
-          </button>
+        <nav class="sticky top-24 rounded-2xl border border-line bg-white p-3 shadow-[0_18px_40px_-32px_rgba(10,18,53,0.4)]">
+          <div v-for="(group, gi) in tabGroups" :key="group.label" :class="gi ? 'mt-3' : ''">
+            <p class="px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-ink-400">{{ group.label }}</p>
+            <div class="mt-1 space-y-0.5">
+              <button
+                v-for="t in group.items"
+                :key="t.key"
+                class="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-colors"
+                :class="tab === t.key ? 'bg-brand-600 text-white shadow-[0_12px_22px_-14px_rgba(18,57,214,0.85)]' : 'text-ink-700 hover:bg-brand-50 hover:text-brand-700'"
+                @click="go(t.key)"
+              >
+                <component :is="t.icon" :size="18" :weight="tab === t.key ? 'fill' : 'regular'" />
+                {{ t.label }}
+              </button>
+            </div>
+          </div>
         </nav>
       </aside>
 
