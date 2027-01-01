@@ -36,18 +36,28 @@ const links = [
         </a>
       </nav>
 
-      <button
-        class="grid h-10 w-10 place-items-center rounded-xl border border-transparent transition-all duration-200 active:scale-95 md:hidden"
-        :class="open
-          ? 'bg-accent-400 text-brand-950 shadow-[0_8px_18px_-8px_rgba(217,169,0,0.8)]'
-          : 'bg-gradient-to-br from-brand-600 to-brand-800 text-white shadow-[0_8px_18px_-8px_rgba(18,57,214,0.9)]'"
-        aria-label="Menu"
-        :aria-expanded="open"
-        @click="open = !open"
-      >
-        <PhX v-if="open" :size="20" weight="bold" />
-        <PhList v-else :size="21" weight="bold" />
-      </button>
+      <div class="flex items-center gap-2 md:hidden">
+        <a
+          href="#/track"
+          class="inline-flex h-10 items-center gap-1.5 rounded-xl border border-brand-200 bg-brand-50 px-3 text-xs font-bold text-brand-700 transition-colors hover:bg-brand-100"
+          aria-label="Track order"
+        >
+          <PhPackage :size="16" />
+          Track order
+        </a>
+        <button
+          class="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-transparent transition-all duration-200 active:scale-95"
+          :class="open
+            ? 'bg-accent-400 text-brand-950 shadow-[0_8px_18px_-8px_rgba(217,169,0,0.8)]'
+            : 'bg-gradient-to-br from-brand-600 to-brand-800 text-white shadow-[0_8px_18px_-8px_rgba(18,57,214,0.9)]'"
+          aria-label="Menu"
+          :aria-expanded="open"
+          @click="open = !open"
+        >
+          <PhX v-if="open" :size="20" weight="bold" />
+          <PhList v-else :size="21" weight="bold" />
+        </button>
+      </div>
     </div>
 
     <div v-if="open" class="border-t border-line bg-white px-4 py-3 md:hidden">
