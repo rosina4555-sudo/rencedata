@@ -1,7 +1,8 @@
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { PhMagnifyingGlass, PhArrowLeft, PhCircleNotch, PhCheckCircle, PhWarningCircle, PhWifiHigh, PhClock, PhArrowsClockwise } from '@phosphor-icons/vue'
 import SiteHeader from '../components/SiteHeader.vue'
+import Pagination from '../components/Pagination.vue'
 import StatusPill from '../components/StatusPill.vue'
 import { api } from '../services/api'
 import { money, formatDate } from '../utils/format'
@@ -10,9 +11,13 @@ import { networkStyle } from '../site'
 const query = ref('')
 const lastQuery = ref('')
 const orders = ref([])
+const page = ref(1)
+const perPage = 5
 const loading = ref(false)
 const error = ref('')
 let timer = null
+const totalPages = computed(() => Math.max(1, Math.ceil(orders.value.length / perPage)))
+const pagedOrders = computed(() => orders.value.slice((page.value - 1) * perPage, page.value * perPage))
 
 function readQueryFromHash() {
   const q = (window.location.hash.split('?')[1] || '')
@@ -34,6 +39,7 @@ async function lookup(value = null, silent = false) {
   try {
     const res = await api.lookupOrders(raw)
     orders.value = res.data || []
+    if ((page.value - 1) * perPage >= orders.value.length) page.value = 1
     if (!silent && !orders.value.length) {
       error.value = 'No orders found for that phone number or reference.'
     }
@@ -68,6 +74,11 @@ onMounted(() => {
     lookup(preset)
   }
 })
+function changePage(p) {
+  page.value = p
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
 onUnmounted(stopPolling)
 </script>
 
@@ -112,7 +123,7 @@ onUnmounted(stopPolling)
         </div>
 
         <div class="mt-3 space-y-4">
-          <div v-for="order in orders" :key="order.id" class="glass-strong overflow-hidden rounded-3xl">
+          <div v-for="order in pagedOrders" :key="order.id" class="glass-strong overflow-hidden rounded-3xl">
             <div class="flex items-center justify-between gap-3 bg-gradient-to-r p-5" :class="[networkStyle(order.network_code).cap, networkStyle(order.network_code).text]">
               <div>
                 <p class="text-xs font-bold uppercase opacity-75">Order</p>
@@ -167,6 +178,9 @@ onUnmounted(stopPolling)
               </div>
             </div>
           </div>
+        </div>
+        <div v-if="totalPages > 1" class="rounded-2xl border border-line bg-white px-4">
+          <Pagination :page="page" :last-page="totalPages" :total="orders.length" @update:page="changePage" />
         </div>
       </template>
     </main>

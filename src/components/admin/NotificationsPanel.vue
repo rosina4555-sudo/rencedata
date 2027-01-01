@@ -4,11 +4,14 @@ import {
   PhMegaphone, PhPencilSimple, PhTrash, PhPause, PhPlay, PhArrowLeft, PhArrowRight,
   PhCircleNotch, PhArrowsClockwise, PhX,
 } from '@phosphor-icons/vue'
+import Pagination from '../Pagination.vue'
 import { adminApi } from '../../services/api'
 import { toastOk, toastErr } from '../../services/toast'
 import { formatDate } from '../../utils/format'
 
 const rows = ref([])
+const page = ref(1)
+const perPage = 6
 const loading = ref(true)
 const error = ref('')
 const saving = ref(false)
@@ -24,6 +27,12 @@ const previewCopies = computed(() => {
   return Math.max(4, Math.ceil(600 / copyWidth) * 2)
 })
 const charsLeft = computed(() => 500 - message.value.length)
+const totalPages = computed(() => Math.max(1, Math.ceil(rows.value.length / perPage)))
+const pagedRows = computed(() => rows.value.slice((page.value - 1) * perPage, page.value * perPage))
+
+function changePage(p) {
+  page.value = p
+}
 
 async function load() {
   loading.value = true
@@ -31,6 +40,7 @@ async function load() {
   try {
     const res = await adminApi.getAdminNotifications()
     rows.value = res.data || []
+    if ((page.value - 1) * perPage >= rows.value.length) page.value = 1
   } catch (err) {
     error.value = err?.message || 'Could not load notifications'
   } finally {
@@ -226,7 +236,7 @@ onMounted(load)
       <p class="mt-1 text-xs text-ink-500">Write one above and it will appear on the home hero ticker.</p>
     </div>
     <div v-else class="space-y-2">
-      <div v-for="n in rows" :key="n.id" class="glass rounded-2xl p-4">
+      <div v-for="n in pagedRows" :key="n.id" class="glass rounded-2xl p-4">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-1.5">
@@ -260,6 +270,9 @@ onMounted(load)
             </button>
           </div>
         </div>
+      </div>
+      <div v-if="totalPages > 1" class="rounded-2xl border border-line bg-white px-4">
+        <Pagination :page="page" :last-page="totalPages" :total="rows.length" @update:page="changePage" />
       </div>
     </div>
   </div>

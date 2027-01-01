@@ -1,9 +1,13 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
-import { PhX, PhArrowsClockwise, PhArrowCounterClockwise, PhArrowUUpLeft, PhCircleNotch, PhWifiHigh, PhClock } from '@phosphor-icons/vue'
+import {
+  PhX, PhArrowsClockwise, PhArrowCounterClockwise, PhArrowUUpLeft, PhCircleNotch,
+  PhClock, PhStorefront, PhHouse, PhUser, PhPackage, PhCheckCircle, PhWarningCircle,
+  PhHandCoins, PhCreditCard,
+} from '@phosphor-icons/vue'
 import StatusPill from '../StatusPill.vue'
-import { money, formatDate } from '../../utils/format'
-import { networkStyle } from '../../site'
+import NetworkLogo from '../NetworkLogo.vue'
+import { money, formatDate, statusLabel } from '../../utils/format'
 
 const props = defineProps({
   order: { type: Object, default: null },
@@ -13,7 +17,6 @@ const emit = defineEmits(['close', 'refresh', 'retry', 'refund', 'status'])
 
 const reason = ref('')
 const nextStatus = ref('')
-const style = computed(() => networkStyle(props.order?.network_code))
 
 watch(() => props.order?.id, () => {
   reason.value = ''
@@ -23,141 +26,233 @@ watch(() => props.order?.id, () => {
 const canRefund = computed(() => props.order?.needs_review && !props.order?.refund)
 const canRetry = computed(() => ['PAID', 'FAILED', 'SUPERVISED', 'EXPIRED'].includes(props.order?.status))
 const statusOptions = ['SUCCESS', 'FAILED', 'SUPERVISED', 'EXPIRED', 'REFUNDED']
+
+function actorLabel(actor) {
+  const value = String(actor || 'system')
+  if (value === 'paystack') return 'Paystack'
+  if (value === 'customer') return 'Customer'
+  if (value === 'system') return 'System'
+  if (value.startsWith('admin:')) return 'Admin'
+  if (value.startsWith('store:')) return 'Store'
+  return value
+}
+
+function timelineDot(status) {
+  const s = String(status || '').toUpperCase()
+  if (s === 'SUCCESS') return 'bg-emerald-500'
+  if (['FAILED', 'EXPIRED'].includes(s)) return 'bg-rose-500'
+  if (s === 'SUPERVISED') return 'bg-amber-500'
+  if (s === 'REFUNDED') return 'bg-violet-500'
+  if (s === 'PAID') return 'bg-sky-500'
+  if (s === 'SUBMITTED') return 'bg-indigo-500'
+  return 'bg-brand-500'
+}
 </script>
 
 <template>
   <Teleport to="body">
     <Transition name="sheet">
-      <div v-if="order" class="fixed inset-0 z-50 flex justify-end bg-ink-900/40 backdrop-blur-sm" @click.self="emit('close')">
-        <aside class="glass-strong flex h-full w-full max-w-lg flex-col overflow-hidden rounded-l-3xl">
-          <div class="flex items-center justify-between gap-3 bg-gradient-to-r p-4" :class="[style.cap, style.text]">
-            <div class="min-w-0">
-              <p class="text-[11px] font-bold uppercase opacity-75">Order</p>
-              <p class="truncate font-display text-lg font-extrabold">{{ order.reference }}</p>
+      <div v-if="order" class="fixed inset-0 z-50 flex justify-end bg-ink-900/45 backdrop-blur-sm" @click.self="emit('close')">
+        <aside class="flex h-full w-full max-w-xl flex-col overflow-hidden rounded-l-[28px] bg-[#f6f8fc] shadow-2xl sm:rounded-l-3xl">
+          <!-- Header -->
+          <div class="relative overflow-hidden bg-gradient-to-br from-brand-950 via-brand-800 to-brand-600 p-5 text-white">
+            <div class="pointer-events-none absolute -right-12 -top-16 h-44 w-44 rounded-full bg-accent-400/20 blur-3xl"></div>
+            <div class="relative flex items-start justify-between gap-3">
+              <div class="flex min-w-0 items-center gap-3">
+                <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/95 p-1.5 shadow-lg">
+                  <NetworkLogo :code="order.network_code" size="md" rounded="rounded-xl" class="!h-full w-full" />
+                </span>
+                <div class="min-w-0">
+                  <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-accent-400">Order details</p>
+                  <p class="truncate font-display text-xl font-extrabold">{{ order.reference }}</p>
+                  <p class="mt-0.5 flex items-center gap-1.5 text-[11px] text-white/70">
+                    <component :is="order.store_name ? PhStorefront : PhHouse" class="h-3.5 w-3.5" weight="fill" />
+                    {{ order.store_name || 'Main store (retail)' }}
+                  </p>
+                </div>
+              </div>
+              <button class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/15 transition-colors hover:bg-white/25" aria-label="Close order details" @click="emit('close')">
+                <PhX class="h-4.5 w-4.5" />
+              </button>
             </div>
-            <button class="grid h-9 w-9 place-items-center rounded-xl bg-white/25" aria-label="Close" @click="emit('close')">
-              <PhX class="h-4.5 w-4.5" />
-            </button>
+            <div class="relative mt-4 flex flex-wrap items-center gap-2">
+              <StatusPill :status="order.status" />
+              <span class="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold ring-1 ring-white/10">{{ money(order.sell_amount) }}</span>
+              <span v-if="order.provider_status" class="rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-white/75 ring-1 ring-white/10">Provider {{ order.provider_status }}</span>
+            </div>
           </div>
 
           <div class="flex-1 space-y-4 overflow-y-auto p-4">
-            <div class="flex items-center justify-between">
-              <StatusPill :status="order.status" />
-              <span class="font-display text-xl font-extrabold text-ink-900">{{ money(order.sell_amount) }}</span>
+            <!-- Summary -->
+            <section class="rounded-2xl border border-line bg-white p-4 shadow-[0_12px_30px_-26px_rgba(10,18,53,0.35)]">
+              <div class="grid gap-3 sm:grid-cols-2">
+                <div class="flex items-start gap-2.5">
+                  <span class="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600"><PhPackage class="h-4 w-4" /></span>
+                  <div class="min-w-0">
+                    <p class="text-[10px] font-bold uppercase tracking-wide text-ink-400">Package</p>
+                    <p class="text-sm font-semibold text-ink-900">{{ order.package_name }}</p>
+                    <p class="text-[11px] text-ink-500">{{ order.network_name || order.network_code || '—' }}</p>
+                  </div>
+                </div>
+                <div class="flex items-start gap-2.5">
+                  <span class="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-sky-50 text-sky-600"><PhUser class="h-4 w-4" /></span>
+                  <div class="min-w-0">
+                    <p class="text-[10px] font-bold uppercase tracking-wide text-ink-400">Customer phone</p>
+                    <p class="text-sm font-semibold text-ink-900">{{ order.customer_phone }}</p>
+                  </div>
+                </div>
+                <div class="flex items-start gap-2.5">
+                  <span class="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-amber-50 text-amber-600"><PhClock class="h-4 w-4" /></span>
+                  <div class="min-w-0">
+                    <p class="text-[10px] font-bold uppercase tracking-wide text-ink-400">Created</p>
+                    <p class="text-xs font-semibold text-ink-900">{{ formatDate(order.created_at) }}</p>
+                  </div>
+                </div>
+                <div class="flex items-start gap-2.5">
+                  <span class="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-violet-50 text-violet-600"><PhClock class="h-4 w-4" /></span>
+                  <div class="min-w-0">
+                    <p class="text-[10px] font-bold uppercase tracking-wide text-ink-400">Last provider check</p>
+                    <p class="text-xs font-semibold text-ink-900">{{ order.provider_status_checked_at ? formatDate(order.provider_status_checked_at) : '—' }}</p>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Money -->
+            <section class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div class="rounded-2xl border border-line bg-white p-3.5">
+                <p class="text-[10px] font-bold uppercase tracking-wide text-ink-400">Order amount</p>
+                <p class="mt-1 font-display text-base font-extrabold text-ink-900">{{ money(order.sell_amount) }}</p>
+              </div>
+              <div class="rounded-2xl border border-line bg-white p-3.5">
+                <p class="text-[10px] font-bold uppercase tracking-wide text-ink-400">Base amount</p>
+                <p class="mt-1 font-display text-base font-extrabold text-ink-900">{{ money(order.base_amount) }}</p>
+              </div>
+              <div class="rounded-2xl border border-line bg-white p-3.5">
+                <p class="text-[10px] font-bold uppercase tracking-wide text-ink-400">Provider cost</p>
+                <p class="mt-1 font-display text-base font-extrabold text-ink-900">{{ money(order.provider_cost) }}</p>
+              </div>
+              <div class="rounded-2xl border border-line bg-white p-3.5">
+                <p class="text-[10px] font-bold uppercase tracking-wide text-ink-400">Profit</p>
+                <p class="mt-1 font-display text-base font-extrabold" :class="Number(order.profit) >= 0 ? 'text-emerald-600' : 'text-rose-600'">{{ money(order.profit) }}</p>
+              </div>
+            </section>
+
+            <!-- References -->
+            <section class="rounded-2xl border border-line bg-white p-4 shadow-[0_12px_30px_-26px_rgba(10,18,53,0.35)]">
+              <div class="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <p class="text-[10px] font-bold uppercase tracking-wide text-ink-400">Provider reference</p>
+                  <p class="mt-1 break-all font-mono text-xs font-semibold text-ink-900">{{ order.provider_reference || '—' }}</p>
+                </div>
+                <div>
+                  <p class="text-[10px] font-bold uppercase tracking-wide text-ink-400">Payment reference</p>
+                  <p class="mt-1 break-all font-mono text-xs font-semibold text-ink-900">{{ order.payment_ref || order.reference }}</p>
+                </div>
+                <div v-if="order.payment">
+                  <p class="text-[10px] font-bold uppercase tracking-wide text-ink-400">Payment</p>
+                  <p class="mt-1 text-xs font-semibold text-ink-900">{{ money(order.payment.amount) }} · {{ order.payment.channel || 'Paystack' }}</p>
+                  <p class="text-[10px] text-ink-500">{{ statusLabel(order.payment.status) }} {{ order.payment.paid_at ? `· ${formatDate(order.payment.paid_at)}` : '' }}</p>
+                </div>
+                <div v-if="order.store_name">
+                  <p class="text-[10px] font-bold uppercase tracking-wide text-ink-400">Source store</p>
+                  <p class="mt-1 inline-flex items-center gap-1.5 rounded-full bg-violet-50 px-2.5 py-1 text-[11px] font-bold text-violet-700">
+                    <PhStorefront class="h-3.5 w-3.5" weight="fill" /> {{ order.store_name }}
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            <div v-if="order.failure_reason" class="rounded-2xl border border-rose-200 bg-rose-50/80 p-4">
+              <p class="flex items-center gap-2 text-xs font-bold text-rose-800">
+                <PhWarningCircle class="h-4 w-4 shrink-0" weight="fill" /> What went wrong
+              </p>
+              <p class="mt-1.5 text-xs leading-relaxed text-rose-700">{{ order.failure_reason }}</p>
             </div>
 
-            <div class="grid grid-cols-2 gap-2 text-xs">
-              <div class="rounded-2xl bg-white/70 p-3">
-                <p class="text-ink-500">Package</p>
-                <p class="mt-0.5 font-semibold text-ink-900">{{ order.package_name }}</p>
-              </div>
-              <div class="rounded-2xl bg-white/70 p-3">
-                <p class="text-ink-500">Network</p>
-                <p class="mt-0.5 font-semibold text-ink-900">{{ order.network_name || order.network_code || '—' }}</p>
-              </div>
-              <div class="rounded-2xl bg-white/70 p-3">
-                <p class="text-ink-500">Customer phone</p>
-                <p class="mt-0.5 font-semibold text-ink-900">{{ order.customer_phone }}</p>
-              </div>
-              <div class="rounded-2xl bg-white/70 p-3">
-                <p class="text-ink-500">Store</p>
-                <p class="mt-0.5 font-semibold text-ink-900">{{ order.store_name || 'RenceData retail' }}</p>
-              </div>
-              <div class="rounded-2xl bg-white/70 p-3">
-                <p class="text-ink-500">Provider cost</p>
-                <p class="mt-0.5 font-semibold text-ink-900">{{ money(order.provider_cost) }}</p>
-              </div>
-              <div class="rounded-2xl bg-white/70 p-3">
-                <p class="text-ink-500">Profit</p>
-                <p class="mt-0.5 font-semibold" :class="order.profit >= 0 ? 'text-emerald-600' : 'text-rose-600'">{{ money(order.profit) }}</p>
-              </div>
-              <div class="rounded-2xl bg-white/70 p-3">
-                <p class="text-ink-500">Provider reference</p>
-                <p class="mt-0.5 break-all font-mono text-[11px] font-semibold text-ink-900">{{ order.provider_reference || '—' }}</p>
-              </div>
-              <div class="rounded-2xl bg-white/70 p-3">
-                <p class="text-ink-500">Provider status</p>
-                <p class="mt-0.5 font-semibold text-ink-900">{{ order.provider_status || '—' }}</p>
-              </div>
-              <div class="rounded-2xl bg-white/70 p-3">
-                <p class="text-ink-500">Created</p>
-                <p class="mt-0.5 font-semibold text-ink-900">{{ formatDate(order.created_at) }}</p>
-              </div>
-              <div class="rounded-2xl bg-white/70 p-3">
-                <p class="text-ink-500">Last check</p>
-                <p class="mt-0.5 font-semibold text-ink-900">{{ order.provider_status_checked_at ? formatDate(order.provider_status_checked_at) : '—' }}</p>
-              </div>
-            </div>
-
-            <div v-if="order.failure_reason" class="rounded-2xl border border-rose-200 bg-rose-50/80 p-3 text-xs">
-              <p class="font-bold text-rose-800">What went wrong</p>
-              <p class="mt-0.5 leading-relaxed text-rose-700">{{ order.failure_reason }}</p>
-            </div>
-
-            <div v-if="order.refund" class="rounded-2xl border border-violet-200 bg-violet-50/80 p-3 text-xs">
-              <p class="font-bold text-violet-800">Refund: {{ order.refund.status }}</p>
-              <p class="mt-0.5 text-violet-700">{{ money(order.refund.amount) }}<template v-if="order.refund.reason"> · {{ order.refund.reason }}</template></p>
+            <div v-if="order.refund" class="rounded-2xl border border-violet-200 bg-violet-50/80 p-4">
+              <p class="flex items-center gap-2 text-xs font-bold text-violet-800">
+                <PhHandCoins class="h-4 w-4 shrink-0" /> Refund: {{ statusLabel(order.refund.status) }}
+              </p>
+              <p class="mt-1 text-xs text-violet-700">
+                {{ money(order.refund.amount) }}<template v-if="order.refund.reason"> · {{ order.refund.reason }}</template>
+                <template v-if="order.refund.refunded_at"> · {{ formatDate(order.refund.refunded_at) }}</template>
+              </p>
             </div>
 
             <!-- Actions -->
-            <div class="rounded-3xl bg-white/70 p-3">
-              <p class="text-xs font-bold text-ink-700">Actions</p>
-              <div class="mt-2 flex flex-wrap gap-2">
-                <button class="btn btn-ghost px-3 py-2 text-xs" :disabled="!!busy" @click="emit('refresh')">
+            <section class="rounded-2xl border border-line bg-white p-4 shadow-[0_12px_30px_-26px_rgba(10,18,53,0.35)]">
+              <p class="font-display text-sm font-extrabold text-ink-900">Actions</p>
+              <div class="mt-3 flex flex-wrap gap-2">
+                <button class="btn btn-primary px-3.5 py-2 text-xs" :disabled="!!busy" @click="emit('refresh')">
                   <PhCircleNotch v-if="busy === 'refresh'" class="h-3.5 w-3.5 animate-spin" />
                   <PhArrowsClockwise v-else class="h-3.5 w-3.5" /> Refresh status
                 </button>
-                <button v-if="canRetry" class="btn btn-ghost px-3 py-2 text-xs" :disabled="!!busy" @click="emit('retry')">
+                <button v-if="canRetry" class="btn btn-ghost px-3.5 py-2 text-xs" :disabled="!!busy" @click="emit('retry')">
                   <PhCircleNotch v-if="busy === 'retry'" class="h-3.5 w-3.5 animate-spin" />
                   <PhArrowCounterClockwise v-else class="h-3.5 w-3.5" /> Retry with DataPadi
                 </button>
               </div>
 
-              <div v-if="canRefund" class="mt-3 border-t border-line/70 pt-3">
+              <div v-if="canRefund" class="mt-4 border-t border-line/70 pt-4">
                 <label class="label" for="rf-reason">Refund reason (optional)</label>
                 <div class="flex gap-2">
                   <input id="rf-reason" v-model="reason" class="input py-2 text-xs" placeholder="e.g. delivery failed on provider" />
-                  <button class="btn btn-danger shrink-0 px-3 py-2 text-xs" :disabled="!!busy" @click="emit('refund', reason)">
+                  <button class="btn btn-danger shrink-0 px-3.5 py-2 text-xs" :disabled="!!busy" @click="emit('refund', reason)">
                     <PhCircleNotch v-if="busy === 'refund'" class="h-3.5 w-3.5 animate-spin" />
                     <PhArrowUUpLeft v-else class="h-3.5 w-3.5" /> Refund
                   </button>
                 </div>
-                <p class="mt-1 text-[11px] text-ink-500">Refunds the customer's Paystack payment and marks this order refunded.</p>
+                <p class="mt-1.5 text-[11px] text-ink-500">Refunds the customer's Paystack payment and marks this order refunded.</p>
               </div>
 
-              <div class="mt-3 border-t border-line/70 pt-3">
+              <div class="mt-4 border-t border-line/70 pt-4">
                 <label class="label" for="ch-status">Change status manually</label>
                 <div class="flex gap-2">
                   <select id="ch-status" v-model="nextStatus" class="input py-2 text-xs">
                     <option value="">Choose status</option>
-                    <option v-for="s in statusOptions" :key="s" :value="s">{{ s }}</option>
+                    <option v-for="s in statusOptions" :key="s" :value="s">{{ statusLabel(s) }} ({{ s }})</option>
                   </select>
-                  <button class="btn btn-ghost shrink-0 px-3 py-2 text-xs" :disabled="!nextStatus || !!busy" @click="emit('status', nextStatus); nextStatus = ''">
+                  <button class="btn btn-primary shrink-0 px-3.5 py-2 text-xs" :disabled="!nextStatus || !!busy" @click="emit('status', nextStatus); nextStatus = ''">
                     Save
                   </button>
                 </div>
               </div>
-            </div>
+            </section>
 
             <!-- Timeline -->
-            <div>
-              <p class="mb-2 text-xs font-bold text-ink-700">Timeline</p>
-              <div v-if="(order.logs || []).length" class="space-y-2">
-                <div v-for="l in order.logs" :key="l.id" class="flex items-start gap-2.5 rounded-2xl bg-white/65 p-2.5">
-                  <span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-600">
-                    <PhClock class="h-3 w-3" />
-                  </span>
-                  <div class="min-w-0 flex-1 text-xs">
-                    <p class="font-semibold text-ink-900">
-                      {{ l.from_status ? `${l.from_status} → ` : '' }}{{ l.to_status }}
-                    </p>
-                    <p v-if="l.note" class="text-ink-500">{{ l.note }}</p>
-                    <p class="mt-0.5 text-[10px] text-ink-300">{{ l.actor }} · {{ formatDate(l.created_at) }}</p>
-                  </div>
+            <section class="rounded-2xl border border-line bg-white p-4 shadow-[0_12px_30px_-26px_rgba(10,18,53,0.35)]">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <p class="font-display text-sm font-extrabold text-ink-900">Order timeline</p>
+                  <p class="text-[11px] text-ink-500">Oldest to newest</p>
                 </div>
+                <span class="rounded-full bg-brand-50 px-2.5 py-1 text-[10px] font-bold text-brand-700">{{ (order.logs || []).length }} event{{ (order.logs || []).length === 1 ? '' : 's' }}</span>
               </div>
-              <p v-else class="text-xs text-ink-500">No history yet.</p>
-            </div>
+
+              <ol v-if="(order.logs || []).length" class="relative mt-4 space-y-4 border-l-2 border-line/80 pl-5">
+                <li v-for="l in order.logs" :key="l.id" class="relative">
+                  <span class="absolute -left-[27px] top-1 grid h-5 w-5 place-items-center rounded-full ring-4 ring-white" :class="timelineDot(l.to_status)">
+                    <span class="h-2 w-2 rounded-full bg-white"></span>
+                  </span>
+                  <div class="rounded-xl border border-line/70 bg-[#fbfcff] p-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <p class="text-xs font-bold text-ink-900">
+                        <template v-if="l.from_status">{{ l.from_status }} <span class="text-ink-300">→</span> </template>{{ l.to_status }}
+                      </p>
+                      <span class="text-[10px] font-medium text-ink-400">{{ formatDate(l.created_at) }}</span>
+                    </div>
+                    <p v-if="l.note" class="mt-1 text-xs leading-relaxed text-ink-600">{{ l.note }}</p>
+                    <span class="mt-2 inline-flex items-center gap-1 rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700">
+                      <PhCheckCircle class="h-3 w-3" /> {{ actorLabel(l.actor) }}
+                    </span>
+                  </div>
+                </li>
+              </ol>
+              <div v-else class="mt-4 flex items-center gap-2 rounded-xl bg-[#f8faff] p-3 text-xs text-ink-500">
+                <PhClock class="h-4 w-4" /> No timeline events yet.
+              </div>
+            </section>
           </div>
         </aside>
       </div>
