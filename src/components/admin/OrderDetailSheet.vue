@@ -31,10 +31,25 @@ function actorLabel(actor) {
   const value = String(actor || 'system')
   if (value === 'paystack') return 'Paystack'
   if (value === 'customer') return 'Customer'
-  if (value === 'system') return 'System'
-  if (value.startsWith('admin:')) return 'Admin'
-  if (value.startsWith('store:')) return 'Store'
+  if (value === 'system' || value === 'worker') return 'Worker'
+  if (value.startsWith('admin:')) {
+    const id = value.split(':')[1]
+    return id ? `Admin #${id}` : 'Admin'
+  }
+  if (value.startsWith('store:')) {
+    const id = value.split(':')[1]
+    return id ? `Store #${id}` : 'Store'
+  }
   return value
+}
+
+function actorTone(actor) {
+  const value = String(actor || 'system')
+  if (value.startsWith('admin:')) return 'bg-violet-50 text-violet-700 ring-violet-100'
+  if (value === 'paystack') return 'bg-emerald-50 text-emerald-700 ring-emerald-100'
+  if (value === 'system' || value === 'worker') return 'bg-sky-50 text-sky-700 ring-sky-100'
+  if (value === 'customer') return 'bg-slate-100 text-slate-600 ring-slate-200'
+  return 'bg-brand-50 text-brand-700 ring-brand-100'
 }
 
 function timelineDot(status) {
@@ -252,7 +267,7 @@ function timelineDot(status) {
                       <span class="text-[10px] font-medium text-ink-400">{{ formatDate(l.created_at) }}</span>
                     </div>
                     <p v-if="l.note" class="mt-1 text-xs leading-relaxed text-ink-600">{{ l.note }}</p>
-                    <span class="mt-2 inline-flex items-center gap-1 rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700">
+                    <span class="mt-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ring-1" :class="actorTone(l.actor)">
                       <PhCheckCircle class="h-3 w-3" /> {{ actorLabel(l.actor) }}
                     </span>
                   </div>
