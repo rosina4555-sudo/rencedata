@@ -24,7 +24,7 @@ watch(() => props.order?.id, () => {
 })
 
 const canRefund = computed(() => props.order?.needs_review && !props.order?.refund)
-const canRetry = computed(() => ['FAILED', 'EXPIRED'].includes(props.order?.status))
+const canRetry = computed(() => String(props.order?.provider_status || '').toUpperCase() === 'REFUNDED')
 const statusOptions = ['SUCCESS', 'FAILED', 'SUPERVISED', 'EXPIRED', 'REFUNDED']
 
 function actorLabel(actor) {
