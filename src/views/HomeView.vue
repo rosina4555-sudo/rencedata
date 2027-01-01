@@ -288,13 +288,16 @@ const perks = [
             <p class="mt-1 text-sm text-ink-500">Please check back shortly or pick another network.</p>
           </div>
 
-          <div v-if="activeNetwork && packages.length" class="mt-5 flex flex-col items-center gap-3 sm:mt-7">
+          <div v-if="activeNetwork && packages.length" class="mt-6 flex flex-col items-center sm:mt-8">
             <a
               :href="`#/n/${activeNetwork.code}`"
-              class="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-brand-600 shadow-[0_10px_26px_-24px_rgba(10,18,53,0.4)] hover:border-brand-200 hover:text-brand-700"
+              class="group inline-flex items-center gap-2.5 rounded-full bg-gradient-to-r from-brand-600 to-brand-800 px-5 py-3 font-display text-sm font-bold text-white shadow-[0_16px_30px_-16px_rgba(18,57,214,0.8)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_20px_36px_-16px_rgba(18,57,214,0.9)]"
             >
-              View all {{ activeNetwork.name }} bundles from {{ money(chargeTotal(Math.min(...packages.map((p) => Number(p.sell_price))))) }}
-              <PhArrowRight :size="15" weight="bold" />
+              View all {{ activeNetwork.name }} bundles
+              <span class="rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-bold">from {{ money(chargeTotal(Math.min(...packages.map((p) => Number(p.sell_price))))) }}</span>
+              <span class="grid h-7 w-7 place-items-center rounded-full bg-white text-brand-700 transition-transform duration-200 group-hover:translate-x-0.5">
+                <PhArrowRight :size="15" weight="bold" />
+              </span>
             </a>
           </div>
         </template>
