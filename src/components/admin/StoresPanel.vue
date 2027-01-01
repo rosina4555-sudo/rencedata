@@ -1,7 +1,8 @@
 <script setup>
 import { ref, onMounted } from 'vue'
-import { PhArrowsClockwise, PhMagnifyingGlass, PhTray, PhStorefront, PhArrowSquareOut, PhX, PhProhibit, PhCheckCircle } from '@phosphor-icons/vue'
+import { PhArrowsClockwise, PhMagnifyingGlass, PhTray, PhStorefront, PhArrowSquareOut, PhX, PhProhibit, PhCheckCircle, PhShoppingBag, PhWallet, PhTrendUp, PhHandCoins } from '@phosphor-icons/vue'
 import LoadError from '../LoadError.vue'
+import KpiCard from './KpiCard.vue'
 import StatusPill from '../StatusPill.vue'
 import Pagination from '../Pagination.vue'
 import { adminApi } from '../../services/api'
@@ -9,6 +10,7 @@ import { toastOk, toastErr } from '../../services/toast'
 import { money, formatDate } from '../../utils/format'
 
 const rows = ref([])
+const stats = ref(null)
 const meta = ref({ last_page: 1, total: 0 })
 const page = ref(1)
 const query = ref('')
@@ -27,6 +29,7 @@ async function load() {
     const res = await adminApi.getStores(params)
     rows.value = res.data || []
     meta.value = res.meta || { last_page: 1, total: 0 }
+    stats.value = res.stats || null
   } catch (err) {
     error.value = err?.message || 'Please try again.'
   } finally {
@@ -79,6 +82,15 @@ onMounted(load)
       <button class="btn btn-ghost px-3 py-2" :disabled="loading" @click="load">
         <PhArrowsClockwise class="h-4 w-4" :class="{ 'animate-spin': loading }" /> Refresh
       </button>
+    </div>
+
+    <div v-if="stats" class="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <KpiCard label="Total stores" :value="stats.stores_total" :hint="`${stats.stores_suspended} suspended`" :icon="PhStorefront" />
+      <KpiCard label="Open storefronts" :value="stats.stores_open" :hint="`${stats.stores_closed} closed by agent`" :icon="PhCheckCircle" tone="emerald" />
+      <KpiCard label="Store orders" :value="stats.orders_total" :hint="`${stats.orders_delivered} delivered`" :icon="PhShoppingBag" />
+      <KpiCard label="Store sales" :value="money(stats.revenue_total)" hint="Paid storefront orders" :icon="PhTrendUp" tone="emerald" />
+      <KpiCard label="Agent profit" :value="money(stats.agent_profit_total)" hint="Credited from paid orders" :icon="PhHandCoins" tone="violet" />
+      <KpiCard label="Agent wallets" :value="money((stats.wallet_total_minor || 0) / 100)" hint="Combined store balances" :icon="PhWallet" />
     </div>
 
     <div class="glass mb-4 flex items-center gap-2 rounded-2xl p-2.5">
