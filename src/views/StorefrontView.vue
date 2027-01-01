@@ -74,7 +74,7 @@ async function load() {
         title: isTracking.value ? `Track Order — ${shop.value.name}` : `${shop.value.name}${tagline}`,
         description: shop.value.description || shop.value.tagline || `Buy instant data bundles from ${shop.value.name}.`,
         path: `/#/s/${props.slug}`,
-        image: `${apiBase()}/s/${props.slug}/og-image.png`,
+        image: `${apiBase()}/store/${props.slug}/og-image.png`,
         siteName: shop.value.name,
       })
     }
@@ -115,7 +115,7 @@ const supportWa = computed(() => {
 })
 
 function storeLink() {
-  return `${apiBase()}/s/${props.slug}`
+  return `${apiBase()}/store/${props.slug}`
 }
 
 async function shareStore() {
